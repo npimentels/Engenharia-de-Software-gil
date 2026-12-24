@@ -2778,12 +2778,13 @@ const Musica = (() => {
   function batida(x, passo, t, dt) {
     const vence = e => e.tique >= passo && e.tique < passo + 1, em = q => t + (q - passo) * dt;
     for (const e of x.eventos) if (vence(e)) Som.nota(e.midi, { quando: em(e.tique), dur: e.dur * dt, forca: Math.min(1, e.forca * x.forca), solta: e.solta });
-    const f = x.enche, agora = f ? f.notas.filter(vence) : [];
-    for (const q of new Set(agora.map(n => n.tique))) naTela(em(q), () => mostrarEnche(x, f, agora.filter(n => n.tique === q), q));
-    if (passo % x.passoDaBatida === 0) {
-      const { p, i, volta } = seq, n = passo / x.passoDaBatida;
-      naTela(t, () => mostrarBatida(p, i, volta, n, x));
-    }
+    // tudo o que muda na tela no mesmo instante vai em um aviso só, para a ordem nunca se inverter
+    const f = x.enche, agora = f ? f.notas.filter(vence) : [], { p, i, volta } = seq, n = passo / x.passoDaBatida;
+    for (const q of new Set([...agora.map(k => k.tique), ...(passo % x.passoDaBatida ? [] : [passo])])) naTela(em(q), () => {
+      const notas = agora.filter(k => k.tique === q);
+      if (notas.length) mostrarEnche(x, f, notas, q);
+      if (q === passo && Number.isInteger(n)) mostrarBatida(p, i, volta, n, x);
+    });
   }
   function mostrarEnche(x, f, agora, q) {
     const topo = x.dir.at(-1), soa = n => q < (n.mao === 'esq' ? f.corte.esq : Math.min(f.corte.dir, n === topo ? f.corte.topo : Infinity));
