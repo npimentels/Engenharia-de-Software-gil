@@ -1251,7 +1251,10 @@ const Musica = (() => {
   ];
   /* Música -> partes -> acordes.
      Acorde: { g: grau, tipo: tempero (null = o da família), baixo: semitons acima da raiz,
-               vezes: quantas batidas, cada: tempos entre elas, jeito: como bater } */
+               vezes: quantas batidas, cada: tempos entre elas, jeito: como bater,
+               enche: tipo de preenchimento, varia: qual ideia, anda: baixo caminha junto com a frase }
+     Parte também aceita estilo, dinamica, articulacao, pedal e maos. Música aceita compasso e sub.
+     Tudo isso é opcional: sem os campos, a música toca como antes de eles existirem. */
   /* Acordes emprestados: não moram no tom, vêm de um tom vizinho.
      semi = teclas acima da casa */
   const EMPRESTADOS = [
