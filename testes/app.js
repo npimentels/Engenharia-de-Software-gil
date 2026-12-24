@@ -10,7 +10,8 @@ function comAcesso(html) {
   return html.replace(ANCORA, "  window.T = { v: s => eval(s) };\n" + ANCORA);     // T.v('nome') lê ou chama qualquer coisa do módulo
 }
 
-/* som: 'off' = sem internet (sintetizador reserva) | 'piano' = Tone.js e amostras reais, se existirem em PIANO_LOCAL */
+/* som: 'off' = sem internet (sintetizador reserva) | 'piano' = Tone.js e amostras reais, se existirem em PIANO_LOCAL
+   | 'sem amostras' = o Tone.js carrega e as amostras não */
 async function abrir(navegador, { arquivo = SITE, som = 'off', guardado, ...contexto } = {}) {
   const c = await navegador.newContext({ viewport: { width: 1440, height: 900 }, ...contexto });
   const p = await c.newPage();
@@ -21,7 +22,7 @@ async function abrir(navegador, { arquivo = SITE, som = 'off', guardado, ...cont
   await p.route('**/*', r => {
     const u = r.request().url();
     if (u.startsWith('http://site.teste/')) return r.fulfill({ body: comAcesso(fs.readFileSync(arquivo, 'utf8')), contentType: 'text/html; charset=utf-8' });
-    if (som === 'piano' && local && u.includes('jsdelivr') && u.includes('Tone.js')) return r.fulfill({ path: path.join(local, 'Tone.js'), contentType: 'text/javascript' });
+    if (som !== 'off' && local && u.includes('jsdelivr') && u.includes('Tone.js')) return r.fulfill({ path: path.join(local, 'Tone.js'), contentType: 'text/javascript' });
     if (som === 'piano' && local && u.includes('salamander')) return r.fulfill({ path: path.join(local, 'samples', u.split('/').pop()), contentType: 'audio/mpeg', headers: { 'access-control-allow-origin': '*' } });
     return r.abort();
   });

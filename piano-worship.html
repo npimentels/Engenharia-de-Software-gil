@@ -862,10 +862,10 @@ const Som = (() => {
     ARQUIVOS[n] = n.replace('#', 's') + '.mp3';
 
   const hz = m => 440 * 2 ** ((m - 69) / 12);
-  let volume = .8, piano = null, ctx = null, mestre = null;
+  let volume = .8, piano = null, ctx = null, mestre = null, porta = null;
 
   /* Sintetizador reserva */
-  const vozes = new Set(), presas = new Map();
+  const presas = new Map();
   function reserva() {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -873,16 +873,20 @@ const Som = (() => {
       mestre.gain.value = volume;
       const teto = ctx.createDynamicsCompressor();
       mestre.connect(teto).connect(ctx.destination);
+      abrirPorta();
     }
     return ctx;
   }
   const SOLTURA = 1.1;                   // segundos até a corda calar depois de soltar a tecla
+  /* As notas são agendadas com o fim já marcado, então "calar" não alcança as que estão no ar.
+     Por isso todas passam por uma porta: para calar, fecha-se a porta e abre-se outra para as próximas. */
+  function abrirPorta() { porta = ctx.createGain(); porta.connect(mestre); }
   function vozReserva(midi, t, forca) {
     const c = reserva(), g = c.createGain(), oscs = [];
     g.gain.setValueAtTime(.0001, t);
     g.gain.exponentialRampToValueAtTime(.24 * forca, t + .008);
-    g.gain.exponentialRampToValueAtTime(.0008, t + 3.5);
-    g.connect(mestre);
+    g.gain.setTargetAtTime(.0001, t + .008, .6);        // a corda vai perdendo força sozinha
+    g.connect(porta);
     for (const [mult, tipo, ganho] of [[1, 'triangle', 1], [2, 'sine', .28], [3, 'sine', .1]]) {
       const o = c.createOscillator(), og = c.createGain();
       o.type = tipo; o.frequency.value = hz(midi) * mult; og.gain.value = ganho;
@@ -892,10 +896,7 @@ const Som = (() => {
     const voz = { soltar(quando, solta = SOLTURA) {
       g.gain.setTargetAtTime(.0001, quando, .12 * Math.min(1, solta / .5));
       oscs.forEach(o => o.stop(quando + .9));
-      vozes.delete(voz);
     } };
-    oscs[0].onended = () => vozes.delete(voz);
-    vozes.add(voz);
     return voz;
   }
 
@@ -905,14 +906,26 @@ const Som = (() => {
       nota: (m, t, dur, f, solta) => vozReserva(m, t, f).soltar(t + dur, solta),
       desce(m) { motores.reserva.sobe(m); presas.set(m, vozReserva(m, ctx.currentTime, .8)); },
       sobe(m) { presas.get(m)?.soltar(reserva().currentTime); presas.delete(m); },
-      cala() { if (ctx) [...vozes].forEach(v => v.soltar(ctx.currentTime)); presas.clear(); }
+      cala() {
+        presas.clear();
+        if (!ctx) return;
+        const velha = porta;
+        velha.gain.setTargetAtTime(0, ctx.currentTime, .12);
+        setTimeout(() => velha.disconnect(), 1200);
+        abrirPorta();
+      }
     },
     piano: {
       agora: () => Tone.immediate(),
       nota(m, t, dur, f, solta = SOLTURA) { piano.release = solta; piano.triggerAttackRelease(hz(m), dur, t, f); piano.release = SOLTURA; },
       desce: m => piano.triggerAttack(hz(m), Tone.immediate(), .75),
       sobe: m => piano.triggerRelease(hz(m), Tone.immediate()),
-      cala: () => piano.releaseAll(Tone.immediate())
+      cala() {
+        const { porta: velha } = piano;
+        velha.gain.rampTo(0, .4, Tone.immediate());
+        setTimeout(() => velha.disconnect(), 1200);
+        novoPiano();
+      }
     }
   };
   let motor = motores.reserva;
@@ -926,8 +939,15 @@ const Som = (() => {
     s.onerror = () => { s.remove(); carregarScript(i + 1); };
     document.head.append(s);
   }
+  // As amostras são compartilhadas: um piano novo não baixa nada de novo
+  let amostras, sala;
+  function novoPiano() {
+    piano = new Tone.Sampler({ urls: amostras, release: SOLTURA });
+    piano.porta = new Tone.Gain(1).connect(sala);
+    piano.connect(piano.porta);
+  }
   async function montarPiano() {
-    const sala = new Tone.Reverb({ decay: 2.8, wet: .2 }).toDestination();
+    sala = new Tone.Reverb({ decay: 2.8, wet: .2 }).toDestination();
     aplicarVolume();
     for (const base of AMOSTRAS) {
       try {
@@ -935,7 +955,8 @@ const Som = (() => {
         await Promise.all(Object.entries(ARQUIVOS).map(async ([n, arq]) => {
           buffers[n] = await Tone.ToneAudioBuffer.fromUrl(base + arq);
         }));
-        piano = new Tone.Sampler({ urls: buffers, release: SOLTURA }).connect(sala);
+        amostras = buffers;
+        novoPiano();
         motores.reserva.cala();
         motor = motores.piano;
         return avisar('Piano pronto');
@@ -2569,12 +2590,12 @@ const Musica = (() => {
     seq.timer = setInterval(pulsar, 25);
     botoes();
   }
-  function parar() {
+  function parar(acabou) {
     if (!seq) return;
     clearInterval(seq.timer);
     seq.telas.forEach(clearTimeout);
     seq = null;
-    Som.cala();
+    if (!acabou) Som.cala();               // no fim da música, o último acorde se apaga sozinho
     acender();
     botoes();
   }
@@ -2607,13 +2628,13 @@ const Musica = (() => {
   function pulsar() {
     if (seq.fim) return;
     if (seq.motor !== Som.motor) { seq.motor = Som.motor; seq.proximo = Som.agora() + .1; }   // piano real terminou de carregar
-    const agora = Som.agora(), folga = document.hidden ? 1.2 : .12;
+    const agora = Som.agora(), folga = document.hidden ? 1.2 : .2;
     if (seq.proximo < agora - .5) seq.proximo = agora + .05;       // a aba ficou dormindo: retoma sem atropelo
     while (seq.proximo < agora + folga) {
       const t = seq.proximo;
       let dt = 60 / (musica.bpm * treino) / (seq.item?.B || medida().B);
       if (seq.passo === 0) {
-        if (seq.resta-- <= 0 || !achar()) { seq.fim = true; naTela(t + .4, parar); return; }
+        if (seq.resta-- <= 0 || !achar()) { seq.fim = true; naTela(t + .4, () => parar(true)); return; }
         seq.item = itemDe(seq.p, seq.i, seq.volta, seq.modo === 'parte', seq.resta === 0, seq.item);
         dt = 60 / (musica.bpm * treino) / seq.item.B;
         setTimeout(adiantar);
@@ -2688,6 +2709,7 @@ const Musica = (() => {
       if (!e.tique && e.midi === x.chegada?.midi) e.forca *= 1.12;                 // a chegada da frase é dita com firmeza
     }
     if (f?.frase) desenharForca(f, L);
+    if (f?.frase || f && (m.acento || toque.pedal)) abafar(x, L);
     if (toque.art !== 'natural') articular(x, L);
     if (toque.pedal) pedalar(x, L);
     return m.acento || f?.frase || x.pouso || toque.art !== 'natural' || toque.pedal ? semSobrepor(L) : L;
@@ -2701,13 +2723,19 @@ const Musica = (() => {
       l.forEach((e, i) => e.forca *= (i <= pico ? .88 + .24 * (i + 1) / (pico + 1) : 1.12 - .18 * (i - pico) / resto) * (k ? .92 : 1) * (e.de.papel === 'cr' ? .94 : 1));
     });
   }
+  // Uma nota segura cala quando a frase toca a tecla colada nela, a não ser que as duas sejam do acorde
+  const briga = (x, a, b) => Math.abs(a.midi - b.midi) === 1 && !(doAcorde(x, { pc: mod(a.midi, 12) }) && doAcorde(x, { pc: mod(b.midi, 12) }));
+  function abafar(x, L) {
+    for (const e of L) if (!e.de) for (const o of L)
+      if (o.de && briga(x, e, o) && o.tique > e.tique && o.tique < e.ate) { e.ate = o.tique; e.dur = Math.min(e.dur, e.ate - e.tique); }
+  }
   function articular(x, L) {
     const { art } = x.toque;
     for (const mao of ['esq', 'dir']) {
       const meus = L.filter(e => e.mao === mao), entradas = [...new Set(meus.map(e => e.tique))].sort((a, b) => a - b);
       for (const e of meus) {
         const prox = entradas.find(q => q > e.tique + .01) ?? x.total, acaba = e.tique + e.dur;
-        if (art === 'staccato') { e.dur = mao === 'esq' ? e.dur * .6 : Math.min(e.dur * .45, x.B / 2); e.solta = .15; }
+        if (art === 'staccato') { e.dur = mao === 'esq' ? Math.min(e.dur * .6, x.B) : Math.min(e.dur * .45, x.B / 2); e.solta = .15; }
         if (art === 'legato' && Math.abs(acaba - prox) < .02 && prox < x.total) e.dur += .5;   // passa um pouquinho da próxima
         if (art === 'sustentado') e.dur = Math.max(e.dur, (e.de ? soaAte(x, L, e) : e.ate) - e.tique);
       }
@@ -2758,7 +2786,7 @@ const Musica = (() => {
     const topo = x.dir.at(-1), soa = n => q < (n.mao === 'esq' ? f.corte.esq : Math.min(f.corte.dir, n === topo ? f.corte.topo : Infinity));
     // com o baixo andando junto, a outra mão continua mostrando a nota que está segurando
     const juntas = f.notas.filter(n => !agora.includes(n) && f.baixo && n.tique < q && n.tique + n.dur > q);
-    const ficam = [...x.esq, ...x.dir].filter(n => soa(n) && ![...agora, ...juntas].some(a => a.midi === n.midi));
+    const ficam = [...x.esq, ...x.dir].filter(n => soa(n) && ![...agora, ...juntas].some(a => a.midi === n.midi || (f.frase || x.medida.acento) && briga(x, a, n)));
     mostrarNotas([...ficam, ...[...juntas, ...agora].map(n => ({ ...n, papel: n.papel || doAcorde(x, n)?.papel || 'ps', enche: true, oitava: false }))], f.corta === 'tudo');
   }
   function mostrarBatida(p, i, volta, n, x) {

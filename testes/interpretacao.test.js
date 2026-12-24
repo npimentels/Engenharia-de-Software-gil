@@ -29,9 +29,9 @@ rodar(async b => {
   const com = async (articulacao, mais = {}, jeito = 'dedilhado') => toca(musica(parte([bloco(0, 1, 4, jeito), bloco(3, 1, 4, jeito)], { articulacao, ...mais })));
   const natural = dir(await com('natural')), curto = dir(await com('staccato'));
   const comArpejo = a => toca(musica(parte([bloco(0, 1, 4, 'junto', { enche: 'arpejo' }), bloco(3)], { articulacao: a })));
-  const solto = dir(await comArpejo('natural')), segura = dir(await comArpejo('sustentado'));
+  const solto = dir(await comArpejo('natural')), segura = dir(await comArpejo('sustentado')), arpejo = l => media(l.filter(e => e[0] > 0 && e[0] < 4).map(e => e[2]));
   certo(media(curto.map(e => e[2])) < media(natural.map(e => e[2])) * .5 && curto.every(e => e[4] < .3), 'curto: notas com menos da metade da duração e soltura rápida', [media(curto.map(e => e[2])), media(natural.map(e => e[2]))]);
-  certo(media(segura.map(e => e[2])) > media(solto.map(e => e[2])) * 1.2, 'sustentado: os dedos seguram o arpejo');
+  certo(arpejo(segura) > arpejo(solto) * 1.5, 'sustentado: os dedos seguram o arpejo');
   certo([[curto, natural], [segura, solto]].every(l => new Set(l.map(m => JSON.stringify(m.map(e => [e[0], e[1]])))).size === 1), 'a articulação não muda notas nem a hora delas');
   const base = { enche: 'escala' }, f1 = dir(await toca(musica(parte([bloco(0, 1, 4, 'junto', base), bloco(4)])))), f2 = dir(await toca(musica(parte([bloco(0, 1, 4, 'junto', base), bloco(4)], { articulacao: 'legato' }))));
   const seguidas = l => l.filter(e => e[0] >= 1 && e[0] < 4).slice(0, -1);
