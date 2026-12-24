@@ -154,6 +154,11 @@ select.campo { width: 98px; padding-inline: 8px; }
 .linha-parte, .ritmo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 22px; margin-bottom: 12px; }
 .linha-parte .rotulo, .ritmo .rotulo { margin-bottom: 5px; }
 .linha-parte .campo { width: 140px; }
+.linha-parte.estilo { margin: 14px 0 0; }
+#toque { margin: 12px 0 0; }
+#ptForca .op { min-width: 58px; text-align: center; padding-block: 2px; line-height: 1.2; }
+#muCompasso { width: 190px; }
+#muSub { width: 134px; }
 .linha-parte .op, .ritmo .op { padding-inline: 11px; }
 .ferramentas .op { color: var(--muted); }
 .ferramentas .op:not(:disabled):hover { color: var(--text); }
@@ -475,6 +480,15 @@ select.campo { width: 98px; padding-inline: 8px; }
         </div>
         <div class="trilho" id="trilho">
           <div class="blocos" id="blocos"></div>
+        </div>
+        <div class="linha-parte estilo">
+          <div><span class="rotulo" id="r10">Estilo: como contar esta parte?</span><div class="opcoes" id="ptEstilo" role="group" aria-labelledby="r10"></div></div>
+          <button class="op" id="ptToque" aria-expanded="false" aria-controls="toque">Ajustar o toque</button>
+        </div>
+        <div class="linha-parte" id="toque" hidden>
+          <div><span class="rotulo" id="r11">Notas</span><div class="opcoes" id="ptArt" role="group" aria-labelledby="r11"></div></div>
+          <div><span class="rotulo" id="r12">Pedal</span><div class="opcoes" id="ptPedal" role="group" aria-labelledby="r12"></div></div>
+          <div><span class="rotulo" id="r13">Equilíbrio das mãos</span><div class="opcoes" id="ptMaos" role="group" aria-labelledby="r13"></div></div>
         </div>
       </div>
 
@@ -862,6 +876,7 @@ const Som = (() => {
     }
     return ctx;
   }
+  const SOLTURA = 1.1;                   // segundos até a corda calar depois de soltar a tecla
   function vozReserva(midi, t, forca) {
     const c = reserva(), g = c.createGain(), oscs = [];
     g.gain.setValueAtTime(.0001, t);
@@ -874,8 +889,8 @@ const Som = (() => {
       o.connect(og).connect(g); o.start(t); o.stop(t + 3.6);
       oscs.push(o);
     }
-    const voz = { soltar(quando) {
-      g.gain.setTargetAtTime(.0001, quando, .12);
+    const voz = { soltar(quando, solta = SOLTURA) {
+      g.gain.setTargetAtTime(.0001, quando, .12 * Math.min(1, solta / .5));
       oscs.forEach(o => o.stop(quando + .9));
       vozes.delete(voz);
     } };
@@ -887,14 +902,14 @@ const Som = (() => {
   const motores = {
     reserva: {
       agora: () => reserva().currentTime,
-      nota: (m, t, dur, f) => vozReserva(m, t, f).soltar(t + dur),
+      nota: (m, t, dur, f, solta) => vozReserva(m, t, f).soltar(t + dur, solta),
       desce(m) { motores.reserva.sobe(m); presas.set(m, vozReserva(m, ctx.currentTime, .8)); },
       sobe(m) { presas.get(m)?.soltar(reserva().currentTime); presas.delete(m); },
       cala() { if (ctx) [...vozes].forEach(v => v.soltar(ctx.currentTime)); presas.clear(); }
     },
     piano: {
       agora: () => Tone.immediate(),
-      nota: (m, t, dur, f) => piano.triggerAttackRelease(hz(m), dur, t, f),
+      nota(m, t, dur, f, solta = SOLTURA) { piano.release = solta; piano.triggerAttackRelease(hz(m), dur, t, f); piano.release = SOLTURA; },
       desce: m => piano.triggerAttack(hz(m), Tone.immediate(), .75),
       sobe: m => piano.triggerRelease(hz(m), Tone.immediate()),
       cala: () => piano.releaseAll(Tone.immediate())
@@ -920,7 +935,7 @@ const Som = (() => {
         await Promise.all(Object.entries(ARQUIVOS).map(async ([n, arq]) => {
           buffers[n] = await Tone.ToneAudioBuffer.fromUrl(base + arq);
         }));
-        piano = new Tone.Sampler({ urls: buffers, release: 1.1 }).connect(sala);
+        piano = new Tone.Sampler({ urls: buffers, release: SOLTURA }).connect(sala);
         motores.reserva.cala();
         motor = motores.piano;
         return avisar('Piano pronto');
@@ -943,7 +958,7 @@ const Som = (() => {
   return {
     get motor() { return motor; },
     agora: () => motor.agora(),
-    nota: (m, { quando = motor.agora(), dur = 2.4, forca = .7 } = {}) => motor.nota(m, quando, dur, forca),
+    nota: (m, { quando = motor.agora(), dur = 2.4, forca = .7, solta } = {}) => motor.nota(m, quando, dur, forca, solta),
     desce: m => motor.desce(m),
     sobe: m => motor.sobe(m),
     cala: () => motor.cala(),
@@ -1258,7 +1273,69 @@ const Musica = (() => {
     dedilhado: { texto: 'Dedilhado',       conta: 'As notas entram uma a uma, como gotas. Enche o espaço sem pesar.' },
     alternado: { texto: 'Baixo e acorde',  conta: 'A esquerda pergunta e a direita responde no meio do caminho. Dá balanço.' }
   };
-  const FORCAS = { suave: ['Suave', .65], media: ['Média', 1], forte: ['Forte', 1.35] };
+  /* p, mp, mf e f. "forca" é o valor mais próximo no formato antigo, que continua gravado em toda parte. */
+  const FORCAS = { suave: 'p', media: 'mf', forte: 'f' };
+  const DINAMICAS = {
+    p:  { sub: 'suave', ganho: .65, forca: 'suave', nome: 'piano',       conta: 'Fale no ouvido de alguém. O dedo encosta na tecla antes de descer.' },
+    mp: { sub: 'leve',  ganho: .82, forca: 'media', nome: 'meio piano',  conta: 'Conversa calma na mesa da cozinha.' },
+    mf: { sub: 'firme', ganho: 1,   forca: 'media', nome: 'meio forte',  conta: 'Voz de quem lê em público, clara e sem gritar.' },
+    f:  { sub: 'forte', ganho: 1.35, forca: 'forte', nome: 'forte',      conta: 'A igreja inteira cantando. O peso vem do braço, não do dedo.' }
+  };
+  const dinamicaDe = p => p.dinamica || FORCAS[p.forca];
+  /* Como as notas se ligam umas às outras */
+  const TOQUES = {
+    natural:    { texto: 'Natural',     conta: 'Cada nota dura o que está escrito.' },
+    legato:     { texto: 'Ligado',      conta: 'Um dedo só sai quando o outro já chegou, como passar o bastão em uma corrida.' },
+    staccato:   { texto: 'Curto',       conta: 'A tecla é tocada e solta logo, como pingo de chuva.' },
+    sustentado: { texto: 'Sustentado',  conta: 'Os dedos ficam na tecla até a mão precisar dela de novo.' }
+  };
+  const MAOS = {
+    igual: { texto: 'Iguais',         conta: 'As duas mãos falam na mesma altura.', esq: 1, dir: 1 },
+    dir:   { texto: 'Direita canta',  conta: 'A direita aparece e a esquerda recua, como quem abaixa a voz para o outro falar.', esq: .8, dir: 1.1 },
+    esq:   { texto: 'Esquerda firma', conta: 'O chão aparece mais. Bom quando não há baixista.', esq: 1.2, dir: .88 }
+  };
+  /* Estilo = quais frases, onde, com quantas notas, e como tocar.
+     ordem: tipos preferidos | cheio: notas por tempo, em relação à divisão | ritmos: bônus na escolha
+     vale: quais acordes ganham frase na dose "Médio" | curva: força ao longo da parte (0 = começo, 1 = fim) */
+  const ESTILOS = {
+    delicado: {
+      texto: 'Delicado', sub: 'poucas notas', imagem: 'Acender uma vela em vez da luz da sala.',
+      frases: 'Poucas notas, quase sempre no agudo, com entradas atrasadas e muito silêncio em volta.', cresce: 'A força fica parada e baixinha, do começo ao fim.',
+      ordem: ['brilho', 'bordadura', 'arpejo', 'antecipa'], cheio: () => .75, ritmos: { cantada: .5, entra: .5, lisa: .2, corrida: -1, viva: -.4, tercina: -.4 },
+      vale: c => c.ultimo || c.n > 4 && c.k % 4 === 1, art: 'legato', pedal: true, maos: 'dir', ganho: .88
+    },
+    fluido: {
+      texto: 'Fluido', sub: 'água corrente', imagem: 'Um riacho: a água não para, e também não faz força.',
+      frases: 'Arpejos e escalas em notas iguais, uma ligada na outra, sem tranco de ritmo.', cresce: 'A força quase não muda. Quem dá o movimento são as notas.',
+      ordem: ['arpejo', 'retorno', 'escala', 'arpejo'], cheio: () => 1.15, ritmos: { lisa: .7, corrida: .3, viva: .1, tercina: .1, sincopada: -.8, entra: -.4, cantada: -.3 },
+      vale: c => c.ultimo || c.k % 2 === 1, art: 'legato', pedal: true, maos: 'igual', ganho: 1
+    },
+    sofisticado: {
+      texto: 'Sofisticado', sub: '7ªs, 9ªs e desvios', imagem: 'A mesma camisa branca, agora com um corte de alfaiate.',
+      frases: 'Sétimas, nonas, notas de fora que resolvem e ritmos que fogem do óbvio.', cresce: 'Nada de exagero na força: o interesse está na cor das notas.',
+      ordem: ['sofisticado', 'antecipa', 'cromatica', 'acorde'], cheio: () => 1.1, ritmos: { sincopada: .7, tercina: .5, lisa: -.3 },
+      vale: c => c.ultimo || c.k % 2 === 1, art: 'sustentado', pedal: true, maos: 'igual', ganho: .95
+    },
+    crescente: {
+      texto: 'Crescente', sub: 'sobe até o fim', imagem: 'Subir uma ladeira de mãos dadas até ver o mar.',
+      frases: 'Começa quase vazio. Da metade em diante as frases aparecem, sobem e ganham mais notas.', cresce: 'A força aumenta batida por batida, do começo da parte até a última volta.',
+      ordem: ['escala', 'arpejo', 'retorno', 'sofisticado'], cheio: q => .7 + .8 * q, ritmos: { corrida: .2, viva: .2 }, direcao: 1,
+      vale: c => c.k >= Math.floor(c.n / 2), curva: q => .72 + .46 * q, art: 'legato', pedal: true, maos: 'esq', ganho: 1
+    },
+    expressivo: {
+      texto: 'Expressivo', sub: 'conversa com o canto', imagem: 'Contar uma história olhando nos olhos: tem pausa, tem suspiro, tem hora de falar mais alto.',
+      frases: 'Escolhe pelo que está acontecendo: pergunta e resposta no fim da parte, nota de fora quando o próximo está pertinho, antecipação quando está longe.', cresce: 'A força faz um arco: cresce até o meio da parte e se recolhe no fim.',
+      ordem: ['dialogo', 'bordadura', 'cromatica', 'antecipa'], cheio: () => .95, ritmos: { cantada: .6, entra: .3, corrida: -.4 },
+      vale: c => c.ultimo || c.baixo >= 4 && !c.anterior || c.n < 3,
+      prefere: c => c.ultimo ? ['dialogo', 'retorno'] : c.baixo === 0 ? ['bordadura'] : c.baixo <= 2 ? ['cromatica', 'bordadura'] : ['antecipa', 'dialogo'],
+      curva: q => .86 + .28 * Math.sin(Math.PI * q), art: 'legato', pedal: true, maos: 'dir', ganho: 1
+    }
+  };
+  // O que vale na parte: a escolha da pessoa, depois a do estilo, depois o toque de sempre
+  function toqueDe(p) {
+    const e = ESTILOS[p.estilo];
+    return { art: p.articulacao || e?.art || 'natural', pedal: p.pedal ?? e?.pedal ?? false, maos: p.maos || e?.maos || 'igual' };
+  }
   const nomeVirada = p => p ? `${p}ª virada` : 'original';
   const tempos = x => x.vezes * x.cada;
   /* Compassos. tempos = pulsos por compasso; sub = em quantas partes cada pulso se divide;
@@ -1307,15 +1384,39 @@ const Musica = (() => {
     ] };
   }
 
+  /* Preenchimentos. O grupo diz em que linha o botão aparece e quem segura o acorde durante a frase. */
+  const ENCHES = {
+    passagem:    { grupo: 'Simples',  texto: 'Notas de passagem', sub: 'direita, passo a passo' },
+    acorde:      { grupo: 'Simples',  texto: 'Acorde de passagem', sub: 'um degrau entre os dois' },
+    baixo:       { grupo: 'Simples',  texto: 'Baixo caminhando', sub: 'esquerda anda' },
+    brilho:      { grupo: 'Simples',  texto: 'Brilho no agudo', sub: 'gotas lá em cima' },
+    arpejo:      { grupo: 'Arpejos',  texto: 'Arpejo expandido', sub: 'atravessa as oitavas' },
+    retorno:     { grupo: 'Arpejos',  texto: 'Arpejo com volta', sub: 'vai por um caminho, volta por outro' },
+    sofisticado: { grupo: 'Arpejos',  texto: 'Arpejo sofisticado', sub: 'com 7ª e 9ª' },
+    bordadura:   { grupo: 'Melodias', texto: 'Bordado', sub: 'vai à vizinha e volta' },
+    escala:      { grupo: 'Melodias', texto: 'Escala', sub: 'corre pelo tom' },
+    cromatica:   { grupo: 'Melodias', texto: 'Aproximação', sub: 'nota de fora que resolve' },
+    dialogo:     { grupo: 'Melodias', texto: 'Pergunta e resposta', sub: 'duas falas e uma pausa' },
+    antecipa:    { grupo: 'Melodias', texto: 'Antecipação', sub: 'o próximo chega antes' }
+  };
+
   /* Músicas salvas neste navegador */
   const CHAVE = 'piano-worship-musicas';
   const valida = m => m && ['C','G','D','A','E','F'].includes(m.tom) && m.bpm > 0 && Array.isArray(m.partes) && m.partes.length > 0
-    && m.partes.every(p => typeof p.nome === 'string' && p.vezes > 0 && FORCAS[p.forca] && Array.isArray(p.blocos)
+    && m.partes.every(p => typeof p.nome === 'string' && p.vezes > 0 && Object.hasOwn(FORCAS, p.forca) && Array.isArray(p.blocos)
       && p.blocos.every(x => (GRAUS[x.g] || x.fora >= 0 && x.fora < 12) && (!x.tipo || TIPOS[x.tipo]) && x.vezes > 0 && x.cada > 0 && JEITOS[x.jeito]));
   // Campo novo com valor estranho é descartado sozinho: a música nunca se perde por causa dele
   function limpar(m) {
-    if (!COMPASSOS[m.compasso]) delete m.compasso;
+    if (!Object.hasOwn(COMPASSOS, m.compasso)) delete m.compasso;
     if (!m.compasso || ![2, 3].includes(m.sub) || m.sub === COMPASSOS[m.compasso].sub) delete m.sub;
+    for (const p of m.partes) {
+      if (!Object.hasOwn(DINAMICAS, p.dinamica) || DINAMICAS[p.dinamica].forca !== p.forca) delete p.dinamica;
+      if (!Object.hasOwn(ESTILOS, p.estilo)) delete p.estilo;
+      if (!Object.hasOwn(TOQUES, p.articulacao)) delete p.articulacao;
+      if (!Object.hasOwn(MAOS, p.maos)) delete p.maos;
+      if (typeof p.pedal !== 'boolean') delete p.pedal;
+      for (const x of p.blocos) if (x.enche && x.enche !== 'nada' && !Object.hasOwn(ENCHES, x.enche)) x.enche = '';
+    }
     return m;
   }
   let banco = { atual: 'm1', lista: { m1: exemplo() } };
@@ -1435,20 +1536,6 @@ const Musica = (() => {
      Nada é sorteado. Para cada acorde o site sabe: onde a mão está, onde ela vai cair
      no próximo, quais notas moram no tom e quantos tempos sobram. Ele lista os
      caminhos possíveis, dá uma nota para cada um e usa o melhor ("Outra ideia" pega o seguinte). */
-  const ENCHES = {
-    passagem:    { grupo: 'Simples',  texto: 'Notas de passagem', sub: 'direita, passo a passo' },
-    acorde:      { grupo: 'Simples',  texto: 'Acorde de passagem', sub: 'um degrau entre os dois' },
-    baixo:       { grupo: 'Simples',  texto: 'Baixo caminhando', sub: 'esquerda anda' },
-    brilho:      { grupo: 'Simples',  texto: 'Brilho no agudo', sub: 'gotas lá em cima' },
-    arpejo:      { grupo: 'Arpejos',  texto: 'Arpejo expandido', sub: 'atravessa as oitavas' },
-    retorno:     { grupo: 'Arpejos',  texto: 'Arpejo com volta', sub: 'vai por um caminho, volta por outro' },
-    sofisticado: { grupo: 'Arpejos',  texto: 'Arpejo sofisticado', sub: 'com 7ª e 9ª' },
-    bordadura:   { grupo: 'Melodias', texto: 'Bordado', sub: 'vai à vizinha e volta' },
-    escala:      { grupo: 'Melodias', texto: 'Escala', sub: 'corre pelo tom' },
-    cromatica:   { grupo: 'Melodias', texto: 'Aproximação', sub: 'nota de fora que resolve' },
-    dialogo:     { grupo: 'Melodias', texto: 'Pergunta e resposta', sub: 'duas falas e uma pausa' },
-    antecipa:    { grupo: 'Melodias', texto: 'Antecipação', sub: 'o próximo chega antes' }
-  };
   const DOSES = { nada: 'Sem', pouco: 'Pouco', medio: 'Médio', bastante: 'Bastante' };
 
   // As 7 notas que combinam com este acorde: as do tom, trocando as que o acorde emprestado altera
@@ -1788,7 +1875,7 @@ const Musica = (() => {
     }
     if (tipo === 'antecipa' && ritmo.notas[n - 1].em % B === 0) k += .4;
     k += Math.abs(ritmo.w - Math.min(4, Math.max(1, z.tempos / 2))) * .3;          // metade do acorde respira
-    k += Math.abs(n / ritmo.w - (gosto.densidade || sub + .5)) * .22 + (n > 3 ? 0 : z.tempos > 2 ? .9 : .3);
+    k += Math.abs(n / ritmo.w - (sub + .5) * (gosto.cheio || 1)) * .22 + (n > 3 ? 0 : z.tempos > 2 ? .9 : .3);
     k += { lisa: .1, corrida: .35, entra: .1, tercina: .3 }[ritmo.nome] || 0;
     return k - (gosto.ritmos?.[ritmo.nome] || 0);
   }
@@ -1874,7 +1961,7 @@ const Musica = (() => {
     if (!ENCHES[tipo] || total < 2 * B) return null;
     const ideias = FAZER[tipo](x, prox, total, peso);
     if (!ideias.length) return null;
-    const f = { tipo, ideias: ideias.length, ...ideias[varia % ideias.length] };
+    const f = { tipo, varia, ideias: ideias.length, ...ideias[varia % ideias.length] };
     const muda = f.muda ?? f.inicio, dedilha = x.jeito === 'dedilhado' && (tipo === 'passagem' || f.frase);
     // até quando cada voz do acorde soa, e a partir de quando a direita para de bater
     f.corte = { esq: f.corta === 'esq' || f.corta === 'tudo' ? muda : total, dir: f.corta === 'dir' || f.corta === 'tudo' ? muda : total, topo: f.corta === 'topo' ? muda : total };
@@ -1899,9 +1986,10 @@ const Musica = (() => {
     const p = musica.partes[i], dose = musica.enche || 'nada', lista = [];
     p.blocos.forEach((x, k) => {
       const ultimo = k === p.blocos.length - 1, prox = proximoDe(i, k), item = { ...caminhoDe(i)[k], ...x };
+      const d = prox && Math.abs(mod(prox.esq[0].pc - item.esq[0].pc + 6, 12) - 6), estilo = ESTILOS[p.estilo];
+      if (estilo) return lista.push(prox ? doEstilo(estilo, dose, { k, n: p.blocos.length, ultimo, baixo: d, anterior: !!lista.at(-1) }, item, prox, p.peso, lista) : null);
       const vale = dose === 'bastante' || dose === 'medio' && (ultimo || k % 2 === 1) || dose === 'pouco' && ultimo;
       if (!vale || !prox) return lista.push(null);                           // o acorde final da música descansa
-      const d = Math.abs(mod(prox.esq[0].pc - item.esq[0].pc + 6, 12) - 6);
       let ordem = d === 0 ? ['brilho', 'passagem'] : d <= 2 ? ['passagem', 'brilho', 'acorde'] : d <= 4 ? ['acorde', 'baixo', 'passagem'] : ['baixo', 'acorde', 'passagem'];
       if (p.forca === 'suave') ordem = ['brilho', 'passagem', ...ordem];
       const anterior = lista.findLast(Boolean);
@@ -1909,6 +1997,13 @@ const Musica = (() => {
       lista.push(ordem.find(t => preencher(item, prox, t, p.peso)) || null);
     });
     return lista;
+  }
+  // Com estilo: nem todo acorde ganha frase, e dois seguidos nunca ganham o mesmo tipo se houver outro
+  function doEstilo(estilo, dose, c, item, prox, peso, lista) {
+    if (dose === 'nada' || dose === 'pouco' && !c.ultimo || dose === 'medio' && !estilo.vale(c)) return null;
+    const feitos = lista.filter(Boolean), gira = feitos.length % estilo.ordem.length;
+    const ordem = [...(estilo.prefere?.(c) || []), ...estilo.ordem.slice(gira), ...estilo.ordem.slice(0, gira)];
+    return [...ordem.filter(t => t !== feitos.at(-1)), ...ordem].find(t => cabe(item, prox, t, peso)) || null;
   }
   // Quem vem depois do acorde k da parte i (em qual volta importa só para o último)
   function proximoDe(i, k, volta = 0, soParte = false) {
@@ -1925,11 +2020,14 @@ const Musica = (() => {
     if (!automaticos.has(i)) automaticos.set(i, tiposAutomaticos(i));
     const tipo = x.enche || automaticos.get(i)[k], prox = proximoDe(i, k, volta, soParte);
     // guarda pelo conteúdo: editar um acorde não obriga a recalcular os outros
-    const eu = caminhoDe(i)[k], altura = c => c ? c.cifra + [...c.esq, ...c.dir].map(n => n.midi) : '';
-    const chave = [musica.tom, musica.bpm, musica.compasso, musica.sub, p.peso, tipo, x.varia || 0, x.vezes, x.cada, x.jeito, !!x.anda, altura(eu), altura(prox)].join('|');
+    const eu = caminhoDe(i)[k], altura = c => c ? c.cifra + [...c.esq, ...c.dir].map(n => n.midi) : '', estilo = ESTILOS[p.estilo];
+    const gosto = estilo && { ritmos: estilo.ritmos, direcao: estilo.direcao, cheio: estilo.cheio(p.blocos.length > 1 ? k / (p.blocos.length - 1) : 1) };
+    // no estilo, a segunda vez que um tipo aparece já vem com outra ideia
+    const varia = x.enche || !estilo ? x.varia || 0 : automaticos.get(i).slice(0, k).filter(t => t === tipo).length;
+    const chave = [musica.tom, musica.bpm, musica.compasso, musica.sub, p.estilo, gosto?.cheio, p.peso, tipo, varia, x.vezes, x.cada, x.jeito, !!x.anda, altura(eu), altura(prox)].join('|');
     if (!guardados.has(chave)) {
       if (guardados.size > 600) guardados.clear();
-      guardados.set(chave, preencher({ ...eu, ...x }, prox, tipo, p.peso, x.varia));
+      guardados.set(chave, preencher({ ...eu, ...x, gosto }, prox, tipo, p.peso, varia));
     }
     return guardados.get(chave);
   }
@@ -2004,6 +2102,7 @@ const Musica = (() => {
       ['A chegada', d === 0 ? `${u} já é nota de ${prox.cifra}: ela fica no lugar e o acorde muda em volta dela.`
         : `${u} ${Math.abs(d) <= 2 ? 'encosta em' : 'cai em'} ${a}, que mora em ${prox.cifra}. ${Math.abs(d) <= 2 ? `${Math.abs(d) > 1 ? 'São só dois passinhos' : 'É só um passinho'}, por isso soa resolvido.` : 'O salto é pequeno e a nota pertence ao acorde, então soa resolvido.'}`],
       ['As mãos', { topo: 'Os dedos de baixo da direita seguram o acorde e os de cima cantam a frase.', nada: 'Deixe o acorde soando com o pedal e solte a direita para a frase.', dir: 'A direita larga o acorde para cantar. A esquerda segura o chão.' }[f.corta] + (f.baixo ? ` Ao mesmo tempo, o baixo caminha por ${emLista(f.baixo.map(n => falar(n.nome)))}.` : '')],
+      ['A interpretação', `Comece leve, cresça até ${falar(dir.reduce((a, n) => n.midi > a.midi ? n : a).nome)}, a nota mais alta${dir.at(-1).midi === Math.max(...dir.map(n => n.midi)) ? '' : ', e relaxe'}. Chegue em ${a} com firmeza. ` + explicarMaos(toqueDe(parte()))],
       ['Como treinar', 'Cante a frase antes de tocar. Depois toque só a direita, e junte com a esquerda no treino em 50%.']
     ]);
   }
@@ -2170,7 +2269,16 @@ const Musica = (() => {
     const p = parte();
     if (document.activeElement !== $('ptNome')) $('ptNome').value = p.nome;
     contador('ptVezes', p.vezes, 16, 'Tocar a parte', v => mudar(() => p.vezes = v));
-    escolhas('ptForca', Object.keys(FORCAS).map(k => ({ valor: k, texto: FORCAS[k][0] })), p.forca, v => mudar(() => p.forca = v));
+    escolhas('ptForca', Object.keys(DINAMICAS).map(k => ({ valor: k, texto: k, sub: DINAMICAS[k].sub })), dinamicaDe(p), v => {
+      mudar(() => Object.assign(p, { dinamica: v, forca: DINAMICAS[v].forca }));
+      explicarToque();
+    });
+    escolhas('ptEstilo', [{ valor: '', texto: 'Natural', sub: 'o de sempre' }, ...Object.keys(ESTILOS).map(k => ({ valor: k, texto: ESTILOS[k].texto, sub: ESTILOS[k].sub }))], p.estilo || '', estilizar);
+    const t = toqueDe(p), tocar = campo => v => { mudar(() => p[campo] = v); explicarToque(); };
+    const listar = o => Object.keys(o).map(k => ({ valor: k, texto: o[k].texto }));
+    escolhas('ptArt', listar(TOQUES), t.art, tocar('articulacao'));
+    escolhas('ptPedal', [{ valor: false, texto: 'Sem' }, { valor: true, texto: 'Com' }], t.pedal, tocar('pedal'));
+    escolhas('ptMaos', listar(MAOS), t.maos, tocar('maos'));
     escolhas('ptPeso', [
       { valor: 'so', texto: 'Só o baixo' }, { valor: 'quinta', texto: '+ 5ª' }, { valor: 'oitava', texto: '+ oitava' }, { valor: 'tudo', texto: 'Total' }
     ], p.peso, v => mudar(() => p.peso = v));
@@ -2356,6 +2464,39 @@ const Musica = (() => {
       ['Onde mexer', 'Toque em qualquer acorde da fila para trocar o tipo, pedir outra ideia ou ouvir só aquele trecho.']
     ]);
   }
+  function estilizar(v) {
+    const p = parte(), ligou = v && (musica.enche || 'nada') === 'nada';
+    mudar(() => {
+      delete p.articulacao; delete p.pedal; delete p.maos; delete p.estilo;       // o estilo novo traz o toque dele
+      if (v) p.estilo = v;
+      if (ligou) musica.enche = 'medio';
+    });
+    explicarEstilo(ligou);
+  }
+  const explicarMaos = t => `<b>${TOQUES[t.art].texto}</b>: ${TOQUES[t.art].conta} ` + (t.pedal ? 'O <b>pedal</b> desce com o acorde e levanta quando a harmonia muda, para o som não virar sopa. ' : 'Sem pedal: quem segura o som são os dedos. ') + MAOS[t.maos].conta;
+  function explicarEstilo(ligou) {
+    const p = parte(), e = ESTILOS[p.estilo];
+    if (!e) return explicarToque();
+    const ganham = p.blocos.map((x, k) => [caminho[k].cifra, encheDe(pi, k)]), feitos = ganham.filter(([, f]) => f);
+    professor(`Estilo ${e.texto.toLowerCase()}`, [
+      ['A imagem', e.imagem],
+      ['As frases', e.frases],
+      ganham.length && ['Quem fala e quem respira', `<ol>${ganham.map(([c, f]) => `<li><b>${c}</b>: ${f ? ENCHES[f.tipo].texto.toLowerCase() : 'respira'}</li>`).join('')}</ol>`],
+      ganham.length > feitos.length && ['Por que nem todos', 'Quem fala o tempo todo não é ouvido. O acorde vazio é o que faz a frase seguinte parecer especial.'],
+      ['A força', `${e.cresce} O ponto de partida é ${dinamicaDe(p)}, ${DINAMICAS[dinamicaDe(p)].nome}.`],
+      ['O toque', explicarMaos(toqueDe(p))],
+      ligou && ['Liguei os preenchimentos', 'Eles estavam em “Sem”, e o estilo precisa deles. Passei para “Médio” na música toda. Desfazer volta como era.']
+    ]);
+  }
+  function explicarToque() {
+    const p = parte(), d = DINAMICAS[dinamicaDe(p)], e = ESTILOS[p.estilo];
+    professor(`Como tocar: ${dinamicaDe(p)}, ${d.nome}`, [
+      ['A força', d.conta + (e ? ` No estilo ${e.texto.toLowerCase()}: ${e.cresce.replace(/^./, c => c.toLowerCase())}` : '')],
+      ['Os dedos e o pé', explicarMaos(toqueDe(p))],
+      medida().acento && ['O peso de cada tempo', `Conte: ${COMPASSOS[musica.compasso].conta}. Os destacados pesam mais, os outros só passam.`],
+      ['As frases', 'Toda frase cresce até a nota mais alta e relaxa depois. A nota de chegada é dita com firmeza, porque é nela que o ouvido descansa.']
+    ]);
+  }
   function ajustarEnche(p) {
     mudar(() => Object.assign(parte().blocos[alvo], p));
     explicarEnche();
@@ -2473,8 +2614,7 @@ const Musica = (() => {
       let dt = 60 / (musica.bpm * treino) / (seq.item?.B || medida().B);
       if (seq.passo === 0) {
         if (seq.resta-- <= 0 || !achar()) { seq.fim = true; naTela(t + .4, parar); return; }
-        const pouso = seq.item?.enche?.pouso;
-        seq.item = itemDe(seq.p, seq.i, seq.volta, seq.modo === 'parte', seq.resta === 0, pouso);
+        seq.item = itemDe(seq.p, seq.i, seq.volta, seq.modo === 'parte', seq.resta === 0, seq.item);
         dt = 60 / (musica.bpm * treino) / seq.item.B;
         setTimeout(adiantar);
       }
@@ -2492,12 +2632,17 @@ const Musica = (() => {
     Object.assign(seq, { p, volta, i });
   }
   // Tudo o que o acorde precisa para tocar, decidido uma vez só, na entrada dele
-  function itemDe(i, k, volta, soParte, semEnche, pouso) {
-    const p = musica.partes[i], x = { ...caminhoDe(i)[k], ...p.blocos[k], forca: FORCAS[p.forca][1], B: medida().B, medida: medida(), pos: posicaoDe(i, k) };
+  function itemDe(i, k, volta, soParte, semEnche, antes) {
+    const p = musica.partes[i], x = { ...caminhoDe(i)[k], ...p.blocos[k], forca: DINAMICAS[dinamicaDe(p)].ganho * (ESTILOS[p.estilo]?.ganho || 1), toque: toqueDe(p), B: medida().B, medida: medida(), pos: posicaoDe(i, k) };
     x.total = tiquesDe(x);
     x.passoDaBatida = Math.round(x.cada * x.B);
     x.enche = semEnche ? null : encheDe(i, k, volta, soParte);
-    x.pouso = pouso && x.acorde.notas.some(n => n.pc === pouso.pc) ? pouso : null;
+    // onde a frase anterior queria chegar, se o acorde ainda for o mesmo que ela esperava
+    const chegada = antes?.enche?.frase && antes.enche.chegada;
+    x.chegada = chegada && x.acorde.notas.some(n => n.pc === chegada.pc) ? chegada : null;
+    x.pouso = x.chegada?.pouso ? { ...chegada, mao: 'dir' } : null;
+    const curva = ESTILOS[p.estilo]?.curva, dura = posicaoDe(i, p.blocos.length), desde = volta % p.vezes * dura + x.pos;
+    x.curva = curva && (q => curva((desde + q) / (dura * p.vezes)));
     x.eventos = interpretar(x, roteiro(x));
     return x;
   }
@@ -2505,7 +2650,7 @@ const Musica = (() => {
   function roteiro(x) {
     const { B, total, enche: f, esq, dir, jeito, medida: m, pos } = x, cada = x.passoDaBatida, topo = dir.at(-1), L = [];
     const fim = n => !f ? total : n.mao === 'esq' ? f.corte.esq : Math.min(f.corte.dir, n === topo ? f.corte.topo : total);
-    const tocar = (n, tique, dur, forca) => { if (tique < fim(n)) L.push({ midi: n.midi, mao: n.mao, tique, dur: Math.min(dur, fim(n) - tique), forca }); };
+    const tocar = (n, tique, dur, forca) => { if (tique < fim(n)) L.push({ midi: n.midi, mao: n.mao, tique, dur: Math.min(dur, fim(n) - tique), forca, ate: fim(n) }); };
     const calaDir = f ? f.calaDir : total;
     // com compasso, quem dá o peso é o tempo forte (em interpretar). Sem ele, só a entrada do acorde pesa mais.
     const [entra, segue] = m.acento ? [.52, .48] : [.55, .43];
@@ -2530,14 +2675,62 @@ const Musica = (() => {
         tocar(dir[ciclo[desde / 2 % ciclo.length]], q, 2 * B, bate ? .55 : .45);
       }
     }
-    if (f) f.notas.forEach(n => L.push({ midi: n.midi, mao: n.mao, tique: n.tique, dur: n.dur, forca: n.mao === 'esq' ? .52 : f.cifra ? .45 : .56 }));
-    if (x.pouso) L.push({ midi: x.pouso.midi, mao: 'dir', tique: 0, dur: Math.min(total, f ? f.inicio : total, 2 * B), forca: .6 });
-    return f?.frase || x.pouso || m.acento ? semSobrepor(L) : L;
-  }
-  // Como o roteiro é tocado: aqui entra o peso de cada tempo do compasso
-  function interpretar(x, L) {
-    if (x.medida.acento) for (const e of L) e.forca *= ACENTO[pesoDoTempo(x.pos + e.tique, x.medida)];
+    if (f) f.notas.forEach(n => L.push({ de: n, midi: n.midi, mao: n.mao, tique: n.tique, dur: n.dur, forca: n.mao === 'esq' ? .52 : f.cifra ? .45 : .56 }));
+    if (x.pouso) L.push({ midi: x.pouso.midi, mao: 'dir', tique: 0, dur: Math.min(total, f ? f.inicio : total, 2 * B), forca: .6, ate: f ? f.inicio : total });
     return L;
+  }
+  /* Como o roteiro é tocado. Só muda força e duração, nunca as notas nem a hora delas.
+     Sem compasso, estilo, toque ou frase, devolve o roteiro intacto: é assim que música antiga continua igual. */
+  function interpretar(x, L) {
+    const { medida: m, toque, enche: f } = x, maos = MAOS[toque.maos];
+    for (const e of L) {
+      e.forca *= (m.acento ? ACENTO[pesoDoTempo(x.pos + e.tique, m)] : 1) * maos[e.mao] * (x.curva ? x.curva(e.tique) : 1);
+      if (!e.tique && e.midi === x.chegada?.midi) e.forca *= 1.12;                 // a chegada da frase é dita com firmeza
+    }
+    if (f?.frase) desenharForca(f, L);
+    if (toque.art !== 'natural') articular(x, L);
+    if (toque.pedal) pedalar(x, L);
+    return m.acento || f?.frase || x.pouso || toque.art !== 'natural' || toque.pedal ? semSobrepor(L) : L;
+  }
+  // A frase respira: cresce até a nota mais alta e relaxa. Na conversa, cada fala tem o seu arco e a resposta vem mais mansa.
+  function desenharForca(f, L) {
+    const canto = L.filter(e => e.de && e.mao === 'dir');
+    const falas = f.pausa && f.tipo === 'dialogo' ? [canto.slice(0, f.pausa), canto.slice(f.pausa)] : [canto];
+    falas.forEach((l, k) => {
+      const pico = l.reduce((a, e, i) => e.midi > l[a].midi ? i : a, 0), resto = l.length - 1 - pico;
+      l.forEach((e, i) => e.forca *= (i <= pico ? .88 + .24 * (i + 1) / (pico + 1) : 1.12 - .18 * (i - pico) / resto) * (k ? .92 : 1) * (e.de.papel === 'cr' ? .94 : 1));
+    });
+  }
+  function articular(x, L) {
+    const { art } = x.toque;
+    for (const mao of ['esq', 'dir']) {
+      const meus = L.filter(e => e.mao === mao), entradas = [...new Set(meus.map(e => e.tique))].sort((a, b) => a - b);
+      for (const e of meus) {
+        const prox = entradas.find(q => q > e.tique + .01) ?? x.total, acaba = e.tique + e.dur;
+        if (art === 'staccato') { e.dur = mao === 'esq' ? e.dur * .6 : Math.min(e.dur * .45, x.B / 2); e.solta = .15; }
+        if (art === 'legato' && Math.abs(acaba - prox) < .02 && prox < x.total) e.dur += .5;   // passa um pouquinho da próxima
+        if (art === 'sustentado') e.dur = Math.max(e.dur, (e.de ? soaAte(x, L, e) : e.ate) - e.tique);
+      }
+    }
+  }
+  /* Pedal: desce no ataque e só levanta quando a harmonia muda (outro baixo, acorde de passagem, antecipação ou
+     fim do acorde). Se uma frase passa colada em uma nota que está soando, essa nota é abafada antes de embolar. */
+  function pedalar(x, L) {
+    for (const e of L) {
+      const ate = soaAte(x, L, e);
+      if (ate > e.tique + e.dur + .01 || e.solta && ate) { e.dur = Math.max(e.dur, ate - e.tique); e.solta = .45; }
+    }
+  }
+  // Até onde uma nota pode soar sem sujar: a harmonia muda, ou a frase passa colada nela. 0 = nota de passagem, não prolonga.
+  function soaAte(x, L, e) {
+    const f = x.enche;
+    if (e.de && !e.de.extensao && !['an', 'bx'].includes(e.de.papel) && !f.cifra && !doAcorde(x, e.de)) return 0;
+    let ate = x.total;
+    if (f) {
+      if ((f.cifra || f.tipo === 'antecipa') && (f.muda ?? f.inicio) > e.tique) ate = f.muda ?? f.inicio;
+      for (const o of L) if (o.de && o.tique > e.tique + .01 && o.tique < ate && (o.mao === 'esq' || Math.abs(o.midi - e.midi) < 3 && o.midi !== e.midi)) ate = o.tique;
+    }
+    return ate;
   }
   // Uma tecla só soa uma vez: se ela vai ser tocada de novo, a anterior solta na hora
   function semSobrepor(L) {
@@ -2553,7 +2746,7 @@ const Musica = (() => {
   // Agenda o que vence neste passo. A posição pode cair entre dois passos (tercinas).
   function batida(x, passo, t, dt) {
     const vence = e => e.tique >= passo && e.tique < passo + 1, em = q => t + (q - passo) * dt;
-    for (const e of x.eventos) if (vence(e)) Som.nota(e.midi, { quando: em(e.tique), dur: e.dur * dt, forca: Math.min(1, e.forca * x.forca) });
+    for (const e of x.eventos) if (vence(e)) Som.nota(e.midi, { quando: em(e.tique), dur: e.dur * dt, forca: Math.min(1, e.forca * x.forca), solta: e.solta });
     const f = x.enche, agora = f ? f.notas.filter(vence) : [];
     for (const q of new Set(agora.map(n => n.tique))) naTela(em(q), () => mostrarEnche(x, f, agora.filter(n => n.tique === q), q));
     if (passo % x.passoDaBatida === 0) {
@@ -2611,8 +2804,8 @@ const Musica = (() => {
     treino = { 1: .75, .75: .5, .5: 1 }[treino];
     $('treino').textContent = treino === 1 ? 'Treino: 100%' : `Treino: ${treino * 100}%`;
   };
-  $('blAnda').onchange = e => ajustarEnche({ enche: encheDe(pi, alvo).tipo, anda: e.target.checked });
-  $('blVaria').onclick = () => ajustarEnche({ enche: encheDe(pi, alvo).tipo, varia: (parte().blocos[alvo].varia || 0) + 1 });
+  $('blAnda').onchange = e => { const f = encheDe(pi, alvo); ajustarEnche({ enche: f.tipo, varia: f.varia, anda: e.target.checked }); };
+  $('blVaria').onclick = () => { const f = encheDe(pi, alvo); ajustarEnche({ enche: f.tipo, varia: f.varia + 1 }); };
   $('blOuvir').onclick = () => { if (seq?.modo === 'trecho') return parar(); explicarEnche(); iniciar('trecho'); };
   $('desfazer').onclick = () => {
     if (!historico.length) return;
@@ -2625,6 +2818,12 @@ const Musica = (() => {
   };
   $('bpm').oninput = e => { musica.bpm = +e.target.value; desenharMapa(); salvar(); };
   $('bpm').onchange = desenhar;       // andamento rápido troca as frases que não caberiam
+  $('ptToque').onclick = () => {
+    const abre = $('toque').hidden;
+    $('toque').hidden = !abre;
+    $('ptToque').setAttribute('aria-expanded', abre);
+    if (abre) { explicarToque(); $('toque').scrollIntoView({ block: 'nearest' }); }
+  };
   $('muCompasso').onchange = e => trocarCompasso(e.target.value || undefined, undefined);
   $('muSub').onchange = e => trocarCompasso(musica.compasso, +e.target.value);
   $('muNome').oninput = e => { musica.nome = e.target.value; salvar(); };
