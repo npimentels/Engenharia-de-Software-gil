@@ -121,7 +121,48 @@ input[type="range"] { accent-color: var(--text); }
 .tipos > div > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
 
 /* Aba 2 */
-.linha-topo { display: flex; flex-wrap: wrap; gap: 0 36px; }
+.linha-topo { display: flex; flex-wrap: wrap; gap: 0 32px; }
+.campo {
+  font: 600 16px/1.25 var(--body); color: var(--text); min-height: 44px; padding: 8px 12px; width: 190px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--raio);
+}
+select.campo { width: 98px; padding-inline: 8px; }
+.partes { display: flex; gap: 4px; overflow-x: auto; padding: 3px; margin: -3px; }
+.parte {
+  position: relative; overflow: hidden; flex: 1 0 104px; min-height: 58px; padding: 8px 12px; text-align: left;
+  background: var(--surface); border: 2px solid transparent; border-radius: var(--raio);
+}
+.parte:hover { background: var(--raised); }
+.parte strong { display: block; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.parte span { font-size: 13px; color: var(--muted); white-space: pre; }
+.parte.aberta { border-color: var(--text); }
+.parte.tocando { background: var(--raised); }
+.parte > i { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: var(--text); }
+.parte.mais { flex: 0 0 96px; border: 2px dashed var(--line); background: none; font-weight: 700; text-align: center; }
+.novas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+#musica { display: flex; flex-direction: column; }
+#musica > .grupo { margin-bottom: 14px; }
+#musica > * { order: 1; }
+#musica > .linha-topo, #musica > .grupo:not(.escolher, #caixaProntas), #musica > .painel-parte, #musica.assistindo > .caixa-ponte { order: 0; }
+#musica > .barra { order: 2; }
+.linha-topo .grupo { margin-bottom: 12px; }
+.cabeca { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-bottom: 6px; }
+.cabeca .rotulo { margin: 0; }
+.cabeca .op { min-height: 36px; padding: 5px 11px; font-size: 14px; }
+.caixa-ponte { margin: 0 16px 14px; }
+.painel-parte { padding: 12px 16px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 16px; }
+.linha-parte, .ritmo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 22px; margin-bottom: 12px; }
+.linha-parte .rotulo, .ritmo .rotulo { margin-bottom: 5px; }
+.linha-parte .campo { width: 140px; }
+.linha-parte .op, .ritmo .op { padding-inline: 11px; }
+.ferramentas .op { color: var(--muted); }
+.ferramentas .op:not(:disabled):hover { color: var(--text); }
+.contador { display: flex; align-items: center; gap: 4px; }
+.contador .op { width: 44px; padding: 0; text-align: center; font-size: 20px; }
+.contador strong { min-width: 40px; text-align: center; }
+.trilho { overflow-x: auto; position: relative; }
+.escolher { margin-top: 0; }
+#editor { margin-bottom: 14px; }
 .familia { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .cartao {
   display: flex; flex-direction: column; align-items: flex-start;
@@ -136,28 +177,33 @@ input[type="range"] { accent-color: var(--text); }
 .tensao { display: flex; gap: 3px; margin-top: auto; width: 100%; }
 .tensao i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
 .tensao i.on { background: var(--text); }
-.blocos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.blocos { display: grid; grid-template-columns: repeat(var(--n), minmax(156px, 1fr)); gap: 8px; width: max(100%, calc(var(--n) * 164px)); max-width: calc(var(--n) * 240px); padding: 3px; }
 .bloco { position: relative; }
 .bloco > button:first-child {
-  width: 100%; min-height: 76px; padding: 10px 14px; text-align: left;
+  width: 100%; min-height: 84px; padding: 9px 12px; text-align: left;
   border-radius: var(--raio); border: 2px dashed var(--line); background: transparent;
 }
 .bloco.cheio > button:first-child { border-style: solid; background: var(--surface); }
 .bloco.alvo > button:first-child { border-color: var(--text); }
 .bloco.tocando > button:first-child { background: var(--text); color: var(--bg); border-color: var(--text); }
 .bloco strong { font-family: var(--display); font-size: 24px; line-height: 1.1; display: block; }
-.bloco span { font-size: 13px; color: var(--muted); }
+.bloco span { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.batidas { display: flex; gap: 2px; margin-top: 7px; }
+.batidas i { flex: 1; height: 5px; border-radius: 2px; background: var(--line); }
+.bloco.tocando .batidas i { background: #c9c4b8; }
+.bloco.tocando .batidas i.on { background: var(--bg); }
 .bloco.tocando span { color: #55534e; }
 .bloco .limpar { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border-radius: 50%; color: var(--muted); font-size: 18px; line-height: 1; }
 .bloco .limpar:hover { background: var(--raised); color: var(--text); }
 .bloco.tocando .limpar { color: var(--bg); }
-#tempero { margin-top: 14px; }
 .tempero-linhas { display: flex; flex-wrap: wrap; gap: 8px 22px; }
-#ponte { display: block; width: 100%; height: 150px; }
+#ponte { display: block; width: max(100%, calc(var(--n, 1) * 164px)); height: 120px; }
 #ponte text { font: 700 12px var(--body); text-anchor: middle; dominant-baseline: central; }
 .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0; background: var(--bg); }
 @media (min-width: 1000px) { .barra { position: sticky; bottom: -26px; border-top: 1px solid var(--line); z-index: 1; } }
-.barra label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.barra label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--muted); }
+.barra input { width: 18px; height: 18px; accent-color: var(--text); }
+#onde { font-weight: 600; font-size: 14px; }
 .prontas { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* Aba 3 */
@@ -254,6 +300,11 @@ input[type="range"] { accent-color: var(--text); }
   .mao .so-grande { display: none; }
 }
 @media (max-width: 999px) {
+  .barra { position: sticky; bottom: -16px; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; border-top: 1px solid var(--line); z-index: 1; }
+  .barra .acao { flex: none; padding-inline: 14px; }
+  .caixa-ponte { margin-inline: 0; }
+  .linha-topo .campo { width: 160px; }
+  .linha-topo select.campo { width: 98px; }
   .app { grid-template: "topo" auto "palco" minmax(0, 1fr) "prof" auto "piano" auto / minmax(0, 1fr); }
   .topo { flex-wrap: wrap; padding: 10px 16px; }
   .topo h1 { font-size: 18px; }
@@ -282,10 +333,8 @@ input[type="range"] { accent-color: var(--text); }
   .falado { margin: 4px 0 12px; }
   .tocar { margin-bottom: 16px; }
   .desafio .cifra { font-size: 76px; }
-  .blocos { gap: 5px; }
-  .bloco > button:first-child { padding: 8px; }
-  .bloco strong { font-size: 19px; }
-  .bloco .limpar { top: auto; bottom: 2px; right: 2px; }
+  .painel-parte { padding: 12px 10px 4px; }
+  .bloco strong { font-size: 21px; }
   .so-grande { display: none; }
   .som { font-size: 13px; gap: 8px; }
   .mapa { gap: 8px 14px; }
@@ -361,33 +410,94 @@ input[type="range"] { accent-color: var(--text); }
     <section id="musica" role="tabpanel" aria-labelledby="aba-musica" hidden>
       <div class="linha-topo">
         <div class="grupo">
-          <span class="rotulo" id="r5">Tom da música: onde fica a casa?</span>
+          <label class="rotulo" for="muNome">Nome da música</label>
+          <div class="opcoes">
+            <input class="campo" id="muNome" type="text" maxlength="60" autocomplete="off">
+            <select class="campo" id="muSalvas" aria-label="Abrir outra música salva"></select>
+            <button class="op" id="muNova">Nova</button>
+            <button class="op" id="muApagar">Apagar</button>
+          </div>
+        </div>
+        <div class="grupo">
+          <span class="rotulo" id="r5">Tom: onde fica a casa?</span>
           <div class="opcoes notas" id="opTons" role="group" aria-labelledby="r5"></div>
         </div>
         <div class="grupo">
-          <span class="rotulo">Caminhos prontos para começar</span>
-          <div class="prontas" id="prontas"></div>
+          <label class="rotulo" for="bpm">Velocidade: <span id="bpmTxt"></span></label>
+          <input id="bpm" type="range" min="40" max="160">
         </div>
       </div>
+
       <div class="grupo">
-        <span class="rotulo">A família do tom. Toque num cartão para ouvir e colocar no bloco contornado. A barrinha mostra a tensão.</span>
-        <div class="familia" id="familia"></div>
+        <div class="cabeca">
+          <span class="rotulo" id="r7">Mapa da música: <span id="muTempo"></span></span>
+          <div class="opcoes ferramentas">
+            <button class="op" id="ptAntes" aria-label="Mover parte para antes">←</button>
+            <button class="op" id="ptDepois" aria-label="Mover parte para depois">→</button>
+            <button class="op" id="ptDuplicar">Duplicar parte</button>
+            <button class="op" id="ptApagar">Apagar parte</button>
+            <button class="op" id="desfazer">Desfazer</button>
+          </div>
+        </div>
+        <div class="partes" id="partes" role="group" aria-labelledby="r7"></div>
+        <div class="novas" id="novas" hidden></div>
       </div>
-      <div class="blocos" id="blocos"></div>
-      <div id="tempero">
+
+      <div class="painel-parte">
+        <div class="linha-parte">
+          <div>
+            <label class="rotulo" for="ptNome">Parte</label>
+            <input class="campo" id="ptNome" type="text" maxlength="30" autocomplete="off">
+          </div>
+          <div><span class="rotulo">Tocar a parte</span><div class="contador" id="ptVezes"></div></div>
+          <div><span class="rotulo">Intensidade</span><div class="opcoes" id="ptForca" role="group" aria-label="Intensidade da parte"></div></div>
+          <div><span class="rotulo">Peso da mão esquerda</span><div class="opcoes" id="ptPeso" role="group" aria-label="Peso da mão esquerda nesta parte"></div></div>
+        </div>
+        <div class="trilho" id="trilho">
+          <div class="blocos" id="blocos"></div>
+        </div>
+      </div>
+
+      <div id="editor">
+        <div class="ritmo">
+          <div><span class="rotulo" id="rotRitmo"></span><div class="contador" id="blVezes"></div></div>
+          <div><span class="rotulo">a cada (tempos)</span><div class="opcoes notas" id="blCada" role="group" aria-label="A cada quantos tempos"></div></div>
+          <div><span class="rotulo">de que jeito</span><div class="opcoes" id="blJeito" role="group" aria-label="Jeito de tocar"></div></div>
+          <div class="opcoes ferramentas">
+            <button class="op" id="blTodos">Usar na parte toda</button>
+            <button class="op" id="blAntes" aria-label="Mover acorde para antes">←</button>
+            <button class="op" id="blDepois" aria-label="Mover acorde para depois">→</button>
+          </div>
+        </div>
         <span class="rotulo" id="rotTempero"></span>
         <div class="tempero-linhas">
           <div class="opcoes" id="opTempero" role="group" aria-labelledby="rotTempero"></div>
-          <div class="opcoes notas" id="opBaixoBloco" role="group" aria-label="Baixo do bloco"></div>
+          <div class="opcoes notas" id="opBaixoBloco" role="group" aria-label="Baixo do acorde"></div>
         </div>
       </div>
-      <svg id="ponte" role="img" aria-label="Caminho das notas da mão direita entre os acordes"></svg>
+
+      <div class="grupo escolher">
+        <span class="rotulo" id="rotFamilia"></span>
+        <div class="familia" id="familia"></div>
+      </div>
+      <div class="grupo" id="caixaProntas">
+        <span class="rotulo">Ou adicione um caminho pronto</span>
+        <div class="prontas" id="prontas"></div>
+      </div>
+
+      <div class="caixa-ponte" id="caixaPonte">
+        <div class="cabeca">
+          <span class="rotulo">Caminho da mão direita entre os acordes</span>
+          <div class="opcoes" id="opPonte" role="group" aria-label="Caminho da mão direita"></div>
+        </div>
+        <div class="trilho" id="trilhoPonte"><svg id="ponte" role="img" aria-label="Notas da mão direita, acorde por acorde"></svg></div>
+      </div>
+
       <div class="barra">
-        <button class="acao principal" id="tocarLoop">Tocar em loop</button>
-        <div class="opcoes" id="opPonte" role="group" aria-label="Caminho da mão direita"></div>
-        <div class="opcoes" id="opPesoLoop" role="group" aria-label="Peso da mão esquerda"></div>
-        <div class="opcoes" id="opEstilo" role="group" aria-label="Jeito de tocar"></div>
-        <label>Velocidade <input id="bpm" type="range" min="50" max="130" value="72"> <span id="bpmTxt"></span></label>
+        <button class="acao principal" id="tocarMusica">Tocar a música</button>
+        <button class="acao" id="tocarParte">Repetir só esta parte</button>
+        <label><input type="checkbox" id="repetir"> Recomeçar no fim</label>
+        <span id="onde" role="status"></span>
       </div>
     </section>
 
@@ -910,7 +1020,7 @@ $('teclado').addEventListener('pointerdown', e => {
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => subir('p' + e.pointerId));
 $('teclado').addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
-  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input[type="text"], select')) return;
   let midi = QWERTY[e.code];
   if (midi === undefined) return;
   if (e.shiftKey) midi += midi < DIVISA ? -12 : 12;
@@ -1051,18 +1161,74 @@ const Musica = (() => {
     { n: 'vii°', tipo: 'dim', tensao: 5, emocao: 'Faísca, instável',       livro: 'Sensível',
       imagem: 'Uma cadeira de três pernas: você não fica sentado, você passa por ela.', uso: 'Raro no worship.' }
   ];
-  // Um bloco: { g: grau, tipo: tempero (null = o da família), baixo: semitons acima da raiz }
-  const b = (g, tipo = null, baixo = 0) => ({ g, tipo, baixo });
+  /* Música -> partes -> acordes.
+     Acorde: { g: grau, tipo: tempero (null = o da família), baixo: semitons acima da raiz,
+               vezes: quantas batidas, cada: tempos entre elas, jeito: como bater } */
+  const RITMO = { vezes: 2, cada: 2, jeito: 'junto' };
+  const b = (g, tipo = null, baixo = 0, ritmo = RITMO) => ({ g, tipo, baixo, ...ritmo });
+  const novaParte = (nome, blocos = [], vezes = 1, forca = 'media', peso = 'quinta') => ({ nome, vezes, forca, peso, blocos });
   const PRONTAS = [
     [b(0), b(4), b(5), b(3)], [b(5), b(3), b(0), b(4)], [b(0), b(3), b(5), b(4)], [b(3), b(0), b(4), b(5)],
     [b(0), b(4, null, 4), b(5), b(3)],
     [b(3, 'add9'), b(0, null, 4), b(4, 'sus4'), b(5, 'm7')]
   ];
-  const nomeVirada = p => p ? `${p}ª virada` : 'posição original';
-  const st = { tom: 'C', blocos: PRONTAS[0].map(x => ({ ...x })), alvo: 0, ponte: true, estilo: 'bloco', bpm: 72 };
+  const PAPEL_DA_PARTE = {
+    'Introdução': 'Abre a porta e convida. Poucas notas, sem pressa: a igreja ainda está chegando.',
+    'Verso': 'Conta a história. Toque mais contido, para a letra aparecer e sobrar espaço para crescer.',
+    'Pré-refrão': 'Sobe a escada. Aumente um pouco a cada acorde e deixe a tensão no fim.',
+    'Refrão': 'É a mesa cheia, todo mundo cantando junto. Mais peso na esquerda e mais batidas.',
+    'Ponte': 'Leva a outro lugar antes de voltar. Costuma começar baixinho e terminar no ponto mais alto.',
+    'Final': 'Fecha a porta com carinho. Menos batidas, notas longas, e termine em casa.'
+  };
+  const CADAS = [[.5, '½'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [8, '8']];
+  const JEITOS = {
+    junto:     { texto: 'Junto',           conta: 'Todas as notas caem ao mesmo tempo, como palmas da igreja.' },
+    dedilhado: { texto: 'Dedilhado',       conta: 'As notas entram uma a uma, como gotas. Enche o espaço sem pesar.' },
+    alternado: { texto: 'Baixo e acorde',  conta: 'A esquerda pergunta e a direita responde no meio do caminho. Dá balanço.' }
+  };
+  const FORCAS = { suave: ['Suave', .65], media: ['Média', 1], forte: ['Forte', 1.35] };
+  const nomeVirada = p => p ? `${p}ª virada` : 'original';
+  const tempos = x => x.vezes * x.cada;
+  const temposDaParte = p => p.blocos.reduce((n, x) => n + tempos(x), 0);
+  const emTempos = n => `${String(n).replace('.5', '½').replace(/^0(?=½)/, '')} ${n > 1 ? 'tempos' : 'tempo'}`;
+  const emMinutos = n => { const t = Math.round(n * 60 / musica.bpm); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+
+  function exemplo() {
+    const longo = { vezes: 1, cada: 4, jeito: 'dedilhado' }, pulso = { vezes: 4, cada: 1, jeito: 'junto' };
+    return { nome: 'Exemplo', tom: 'C', bpm: 72, partes: [
+      novaParte('Introdução', [b(3, 'add9', 0, longo), b(0, null, 4, longo)], 1, 'suave'),
+      novaParte('Verso', [b(0), b(4, null, 4), b(5, 'm7'), b(3)], 2),
+      novaParte('Refrão', [b(3, null, 0, pulso), b(0, null, 0, pulso), b(4, null, 0, pulso), b(5, null, 0, pulso)], 2, 'forte', 'tudo'),
+      novaParte('Final', [b(3, 'add9', 0, longo), b(0, null, 0, { ...longo, cada: 8 })], 1, 'suave')
+    ] };
+  }
+
+  /* Músicas salvas neste navegador */
+  const CHAVE = 'piano-worship-musicas';
+  const valida = m => m && ['C','G','D','A','E','F'].includes(m.tom) && m.bpm > 0 && Array.isArray(m.partes) && m.partes.length > 0
+    && m.partes.every(p => typeof p.nome === 'string' && p.vezes > 0 && FORCAS[p.forca] && Array.isArray(p.blocos)
+      && p.blocos.every(x => GRAUS[x.g] && (!x.tipo || TIPOS[x.tipo]) && x.vezes > 0 && x.cada > 0 && JEITOS[x.jeito]));
+  let banco = { atual: 'm1', lista: { m1: exemplo() } };
+  try {
+    const lido = JSON.parse(localStorage.getItem(CHAVE));
+    const boas = Object.entries(lido?.lista || {}).filter(([, m]) => valida(m));
+    if (boas.length) banco = { lista: Object.fromEntries(boas), atual: boas.some(([k]) => k === lido.atual) ? lido.atual : boas[0][0] };
+  } catch { /* sem armazenamento: segue só na memória */ }
+  function salvar() {
+    banco.lista[banco.atual] = musica;
+    try { localStorage.setItem(CHAVE, JSON.stringify(banco)); } catch { /* idem */ }
+  }
+
+  let musica = banco.lista[banco.atual];
+  let pi = 0;             // parte aberta
+  let alvo = null;        // acorde escolhido na parte, ou null = o "+" do fim
+  let ponte = true, repetir = false;
+  let historico = [];
   let familia = [];
-  let caminho = [];       // um item por bloco cheio: { bloco, grau, acorde, baixo, cifra, posicao, esq, dir }
+  let caminho = [];       // acordes da parte aberta, já com a posição das mãos
+  let caminhos = new Map();
   let seq = null;
+  const parte = () => musica.partes[pi];
 
   /* Liga cada nota da mão direita à nota mais próxima do acorde seguinte.
      Se um acorde tem uma nota a mais, ela "entra" ou "sai" sem contar como passo. */
@@ -1088,30 +1254,52 @@ const Musica = (() => {
   }
   const passosNaVolta = lista => lista.reduce((s, x, i) => s + distancia(x.dir, lista[(i + 1) % lista.length].dir), 0);
 
-  // "Ponte suave": testa todas as viradas e fica com a volta em que a mão direita anda menos.
-  function calcular(ponte) {
-    const cheios = st.blocos.map((x, bloco) => ({ x, bloco })).filter(c => c.x);
-    const itens = cheios.map(({ x, bloco }) => {
-      const acorde = acordeDoBloco(x), esq = maoEsquerda(acorde, x.baixo), opcoes = [];
+  /* "Ponte suave": acha a volta em que a mão direita anda menos. Em vez de testar
+     todas as combinações, guarda só o melhor jeito de chegar a cada posição de cada
+     acorde, então funciona com uma parte de qualquer tamanho. */
+  function calcular(p, suave) {
+    const itens = p.blocos.map(x => {
+      const acorde = acordeDoBloco(x), esq = maoEsquerda(acorde, x.baixo, p.peso), opcoes = [];
       const total = embaixo(acorde, x.baixo).length;
-      for (let posicao = 0; posicao < (ponte ? total : 1); posicao++)
-        for (const oitava of ponte ? [0, 1] : [0]) {
+      for (let posicao = 0; posicao < (suave ? total : 1); posicao++)
+        for (const oitava of suave ? [0, 1] : [0]) {
           const dir = maoDireita(acorde, posicao, oitava, x.baixo);
-          if (dir[dir.length - 1].midi <= ULTIMA) opcoes.push({ bloco, grau: x.g, acorde, baixo: x.baixo, cifra: cifraDe(acorde, x.baixo), posicao, dir, esq });
+          if (dir[dir.length - 1].midi <= ULTIMA)
+            opcoes.push({ grau: x.g, acorde, baixo: x.baixo, cifra: cifraDe(acorde, x.baixo), posicao, dir, esq, centro: Math.abs(dir[1].midi - 67) * .1 });
         }
       return opcoes;
     });
-    let melhor = [], menor = Infinity;
-    (function tentar(i, lista) {
-      if (i === itens.length) {
-        const centro = lista.reduce((s, x) => s + Math.abs(x.dir[1].midi - 67), 0);
-        const custo = passosNaVolta(lista) + centro * .1;
-        if (custo < menor) { menor = custo; melhor = lista; }
-        return;
+    const n = itens.length;
+    if (!n) return [];
+    const custos = itens.map((ops, i) => ops.map(a => itens[(i + 1) % n].map(c => distancia(a.dir, c.dir))));
+    let melhor = null;
+    itens[0].forEach((_, inicio) => {
+      let ate = itens[0].map((o, k) => k === inicio ? o.centro : Infinity);
+      const veioDe = [];
+      for (let i = 1; i < n; i++) {
+        const de = [];
+        ate = itens[i].map((o, k) => {
+          let menor = Infinity;
+          ate.forEach((c, a) => { const t = c + custos[i - 1][a][k]; if (t < menor) { menor = t; de[k] = a; } });
+          return menor + o.centro;
+        });
+        veioDe.push(de);
       }
-      for (const o of itens[i]) tentar(i + 1, [...lista, o]);
-    })(0, []);
-    return melhor;
+      ate.forEach((c, k) => {
+        const total = c + custos[n - 1][k][inicio];
+        if (!melhor || total < melhor.total) melhor = { total, fim: k, veioDe };
+      });
+    });
+    const lista = [];
+    for (let i = n - 1, k = melhor.fim; i >= 0; i--) {
+      lista[i] = itens[i][k];
+      if (i) k = melhor.veioDe[i - 1][k];
+    }
+    return lista;
+  }
+  function caminhoDe(i) {
+    if (!caminhos.has(i)) caminhos.set(i, calcular(musica.partes[i], ponte));
+    return caminhos.get(i);
   }
 
   function descreverPonte(a, b) {
@@ -1127,55 +1315,77 @@ const Musica = (() => {
     if (ficam.length) partes.push(`<b>${emLista(ficam)} ${ficam.length > 1 ? 'ficam' : 'fica'}</b>`);
     return `${a.cifra} → ${b.cifra}: ${[...partes, ...andam].join(', ')}.`;
   }
-  const marcasDe = i => {
-    const x = caminho[i], antes = caminho.length > 1 ? caminho[mod(i - 1, caminho.length)] : null;
+  const marcasDe = (i, lista = caminho) => {
+    const x = lista[i], antes = lista.length > 1 ? lista[mod(i - 1, lista.length)] : null;
     return [...x.esq, ...x.dir.map(n => ({ ...n, fica: !!antes && antes.dir.some(p => p.midi === n.midi) }))];
   };
 
-  function explicarPonte() {
-    if (caminho.length < 2) return professor('Monte seu caminho', [
-      ['Como funciona', 'Uma música é um passeio: sai de casa, vê a paisagem, cria suspense e volta. Coloque pelo menos <b>dois acordes</b> nos blocos para ver a ponte entre eles.']
+  function explicarParte() {
+    const papel = PAPEL_DA_PARTE[parte().nome.replace(/ \d+$/, '')];
+    const inicio = papel && ['O papel desta parte', papel];
+    if (caminho.length < 2) return professor(parte().nome || 'Parte sem nome', [
+      inicio,
+      ['Como montar', 'Toque nos cartões da família para adicionar acordes, <b>quantos quiser</b>. Depois toque num acorde da fila para dizer quantas vezes ele repete, a cada quantos tempos e de que jeito.']
     ]);
-    const suave = passosNaVolta(calcular(true)), saltos = passosNaVolta(calcular(false));
+    const suave = passosNaVolta(calcular(parte(), true)), saltos = passosNaVolta(calcular(parte(), false));
     const lista = caminho.map((x, i) => `<li data-i="${i}">${descreverPonte(x, caminho[(i + 1) % caminho.length])}</li>`).join('');
-    const placar = suave === saltos
-      ? 'Aqui os dois jeitos andam igual.'
-      : `Numa volta completa, a mão direita anda <b>${suave} teclas</b> com a ponte suave e <b>${saltos}</b> com saltos.`;
-    professor(st.ponte ? 'A ponte suave' : 'Com saltos', [
-      ['A imagem', st.ponte
+    professor(parte().nome || 'Parte sem nome', [
+      inicio,
+      [ponte ? 'A ponte suave' : 'Com saltos', ponte
         ? 'Atravessar um riacho pisando nas pedras mais próximas. Quem já está no lugar certo nem se mexe.'
         : 'Atravessar o mesmo riacho pulando de margem em margem. Dá certo, mas cansa a mão e o som fica picotado.'],
       ['Quem fica e quem anda', `<ol>${lista}</ol>`],
-      ['Quanto a mão anda', placar + ' No teclado, o contorno branco mostra a nota que ficou parada.']
+      ['Quanto a mão anda', (suave === saltos
+        ? 'Aqui os dois jeitos andam igual.'
+        : `Numa volta completa, a mão direita anda <b>${suave} teclas</b> com a ponte suave e <b>${saltos}</b> com saltos.`)
+        + ' No teclado, o contorno branco mostra a nota que ficou parada.']
+    ]);
+  }
+  function explicarRitmo(x) {
+    const passo = {
+      .5: 'Bem rápido, meia batida do pé. Cria urgência: use em crescendo.',
+      1: 'Uma batida por tempo, como o coração. Empurra a música para a frente.',
+      2: 'Passo de caminhada. Sustenta o canto sem disputar com a voz.',
+      3: 'O balanço da valsa e do 6 por 8: um forte e dois leves.',
+      4: 'Uma respiração inteira. Deixa espaço para a letra e para a oração.',
+      8: 'Uma onda longa. Toque, solte o corpo e deixe soar.'
+    }[x.cada];
+    professor(`${x.vezes} ${x.vezes > 1 ? 'vezes' : 'vez'}, a cada ${emTempos(x.cada)}`, [
+      ['Quanto dura', `${x.vezes} × ${emTempos(x.cada)} = <b>${emTempos(tempos(x))}</b> neste acorde. Bata o pé e conte: cada batida do pé é um tempo.`],
+      ['A sensação', passo],
+      ['O jeito', JEITOS[x.jeito].conta]
     ]);
   }
   function explicarGrau(g) {
     const d = GRAUS[g], a = familia[g];
     professor(`${a.nome}: ${d.emocao.toLowerCase()}`, [
       ['A imagem', d.imagem],
-      ['Seu lugar na família', `É o ${g + 1}º acorde do tom de ${falar(st.tom)}, escrito <b>${d.n}</b>. Nos livros o nome é “${d.livro}”. ${a.tipo === 'maj' ? 'Número maiúsculo quer dizer acorde alegre.' : a.tipo === 'min' ? 'Número minúsculo quer dizer acorde menor.' : 'A bolinha ° quer dizer diminuto.'}`],
+      ['Seu lugar na família', `É o ${g + 1}º acorde do tom de ${falar(musica.tom)}, escrito <b>${d.n}</b>. Nos livros o nome é “${d.livro}”. ${a.tipo === 'maj' ? 'Número maiúsculo quer dizer acorde alegre.' : a.tipo === 'min' ? 'Número minúsculo quer dizer acorde menor.' : 'A bolinha ° quer dizer diminuto.'}`],
       ['Quando usar no culto', d.uso + (g === 6 ? ` No lugar dele, quase sempre se toca <b>${familia[4].nome}/${a.raiz}</b>, que tem o mesmo baixo e soa mais aberto.` : '')]
     ]);
   }
 
   function desenharPonte() {
-    const svg = $('ponte'), L = svg.clientWidth, A = 150;
-    if (!L) return;
+    const svg = $('ponte'), L = svg.clientWidth, A = 120;
+    svg.innerHTML = '';
+    if (!L || !caminho.length) return;
+    const quadros = document.querySelectorAll('.bloco');
     svg.setAttribute('viewBox', `0 0 ${L} ${A}`);
+    $('trilhoPonte').scrollLeft = $('trilho').scrollLeft;
     const todas = caminho.flatMap(x => x.dir.map(n => n.midi));
     const lo = Math.min(...todas), hi = Math.max(...todas);
-    const y = m => A - 20 - (m - lo) / Math.max(hi - lo, 12) * (A - 40);
-    const x = b => (b + .5) * L / 4;
+    const y = m => A - 12 - (m - lo) / Math.max(hi - lo, 12) * (A - 24);
+    const x = i => quadros[i].offsetLeft + quadros[i].offsetWidth / 2;
     // notas vizinhas (uma ou duas teclas) ficam lado a lado para não se cobrirem
     const xDe = new Map();
-    for (const c of caminho) {
+    caminho.forEach((c, i) => {
       let lado = 0, ultimo = -9;
       for (const n of c.dir) {
         lado = n.midi - ultimo <= 2 && !lado ? 36 : 0;
         ultimo = n.midi;
-        xDe.set(n, x(c.bloco) + lado);
+        xDe.set(n, x(i) + lado);
       }
-    }
+    });
     let linhas = '', pontos = '';
     caminho.forEach((c, i) => {
       const prox = caminho[i + 1];
@@ -1190,127 +1400,240 @@ const Musica = (() => {
     svg.innerHTML = linhas + pontos;
   }
 
-  function desenhar() {
-    familia = GRAUS.map((d, i) => criarAcorde(soletrar(st.tom, ESCALA[i], i), d.tipo));
-    caminho = calcular(st.ponte);
-
-    escolhas('opTons', ['C','G','D','A','E','F'].map(t => ({ valor: t, texto: t, sub: falar(t) })), st.tom, v => mudar({ tom: v }));
-    escolhas('opPonte', [{ valor: true, texto: 'Ponte suave' }, { valor: false, texto: 'Com saltos' }], st.ponte, v => mudar({ ponte: v }));
-    escolhas('opPesoLoop', [
-      { valor: 'so', texto: 'Só o baixo' }, { valor: 'quinta', texto: '+ 5ª' }, { valor: 'oitava', texto: '+ oitava' }, { valor: 'tudo', texto: 'Peso total' }
-    ], peso, v => { peso = v; mudar({}); });
-    escolhas('opEstilo', [{ valor: 'bloco', texto: 'Junto' }, { valor: 'dedilhado', texto: 'Dedilhado' }], st.estilo, v => mudar({ estilo: v }));
-    $('bpmTxt').textContent = st.bpm + ' bpm';
-
-    $('prontas').innerHTML = '';
-    for (const p of PRONTAS) {
-      const btn = document.createElement('button');
-      btn.className = 'op';
-      btn.innerHTML = `${p.map(x => cifraDe(acordeDoBloco(x), x.baixo)).join('  ')}<small>${p.map(x => GRAUS[x.g].n).join(' – ')}</small>`;
-      btn.onclick = () => mudar({ blocos: p.map(x => ({ ...x })), alvo: 0 });
-      $('prontas').append(btn);
-    }
-
-    $('familia').innerHTML = '';
-    GRAUS.forEach((d, g) => {
-      const b = document.createElement('button');
-      b.className = 'cartao';
-      b.dataset.grau = g;
-      b.innerHTML = `<span class="grau">${d.n}</span><span class="nome">${familia[g].nome}</span><span class="emocao">${d.emocao}</span>
-        <span class="tensao" role="img" aria-label="Tensão ${d.tensao} de 5">${[1,2,3,4,5].map(i => `<i class="${i <= d.tensao ? 'on' : ''}"></i>`).join('')}</span>`;
-      b.onclick = () => colocar(g);
-      $('familia').append(b);
-    });
-
-    $('blocos').innerHTML = '';
-    st.blocos.forEach((conteudo, i) => {
-      const item = caminho.find(c => c.bloco === i);
-      const div = document.createElement('div');
-      div.className = 'bloco' + (item ? ' cheio' : '') + (i === st.alvo ? ' alvo' : '');
-      div.dataset.bloco = i;
-      const b = document.createElement('button');
-      b.innerHTML = item
-        ? `<strong>${item.cifra}</strong><span>${GRAUS[conteudo.g].n}, ${nomeVirada(item.posicao)}</span>`
-        : `<strong>${i + 1}</strong><span>Escolha um cartão</span>`;
-      b.setAttribute('aria-label', `Bloco ${i + 1}: ${item ? item.cifra : 'vazio'}`);
-      b.onclick = () => {
-        st.alvo = i;
-        desenhar();
-        if (item && !seq) { mostrarBloco(caminho.findIndex(c => c.bloco === i)); tocarAcorde(marcasDe(caminho.findIndex(c => c.bloco === i)), st.estilo === 'dedilhado'); }
-      };
-      div.append(b);
-      if (item) {
-        const x = document.createElement('button');
-        x.className = 'limpar';
-        x.textContent = '×';
-        x.setAttribute('aria-label', `Esvaziar bloco ${i + 1}`);
-        x.onclick = () => { const n = [...st.blocos]; n[i] = null; mudar({ blocos: n, alvo: i }); };
-        div.append(x);
-      }
-      $('blocos').append(div);
-    });
-    desenharTempero();
-    desenharPonte();
-    if (seq && seq.ativo !== null && seq.ativo < caminho.length) acender(seq.ativo);
+  /* ---------- Desenho ---------- */
+  function botao(classe, chave, html, acao) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = classe;
+    el.dataset.k = chave;               // devolve o foco depois de redesenhar
+    if (html) el.innerHTML = html;
+    el.onclick = acao;
+    return el;
+  }
+  function contador(id, valor, max, rotulo, aoMudar) {
+    const menos = botao('op', id + '-', '−', () => aoMudar(valor - 1));
+    const mais = botao('op', id + '+', '+', () => aoMudar(valor + 1));
+    menos.disabled = valor <= 1;
+    mais.disabled = valor >= max;
+    menos.setAttribute('aria-label', `${rotulo}: menos uma vez`);
+    mais.setAttribute('aria-label', `${rotulo}: mais uma vez`);
+    const n = document.createElement('strong');
+    n.textContent = valor + '×';
+    $(id).replaceChildren(menos, n, mais);
   }
 
-  /* Tempero e baixo do bloco contornado: só opções que moram no tom */
-  function desenharTempero() {
-    const x = st.blocos[st.alvo];
-    $('tempero').hidden = !x;
+  function desenhar() {
+    const foco = document.activeElement?.dataset?.k;
+    pi = Math.min(pi, musica.partes.length - 1);
+    if (alvo !== null && alvo >= parte().blocos.length) alvo = null;
+    familia = GRAUS.map((d, i) => criarAcorde(soletrar(musica.tom, ESCALA[i], i), d.tipo));
+    caminhos = new Map();
+    caminho = caminhoDe(pi);
+
+    if (document.activeElement !== $('muNome')) $('muNome').value = musica.nome;
+    $('muSalvas').hidden = Object.keys(banco.lista).length < 2;
+    $('muSalvas').replaceChildren(new Option('Abrir…', ''), ...Object.entries(banco.lista).filter(([k]) => k !== banco.atual).map(([k, m]) => new Option(m.nome || 'Sem nome', k)));
+    escolhas('opTons', ['C','G','D','A','E','F'].map(t => ({ valor: t, texto: falar(t) })), musica.tom, v => mudar(() => musica.tom = v));
+    escolhas('opPonte', [{ valor: true, texto: 'Ponte suave' }, { valor: false, texto: 'Com saltos' }], ponte, v => { ponte = v; atualizar(); });
+    $('bpm').value = musica.bpm;
+    $('desfazer').disabled = !historico.length;
+
+    desenharMapa();
+    desenharParte();
+    desenharFila();
+    desenharEditor();
+    desenharPonte();
+    acender();
+    if (foco) document.querySelector(`[data-k="${foco}"]`)?.focus({ preventScroll: true });
+  }
+
+  function desenharMapa() {
+    $('bpmTxt').textContent = musica.bpm + ' bpm';
+    $('muTempo').textContent = emMinutos(musica.partes.reduce((n, p) => n + temposDaParte(p) * p.vezes, 0));
+    $('partes').replaceChildren(...musica.partes.map((p, i) => {
+      const el = botao('parte' + (i === pi ? ' aberta' : ''), 'parte' + i, '<strong></strong><span></span><i></i>', () => abrirParte(i));
+      el.style.flexGrow = Math.max(temposDaParte(p) * p.vezes, 1);
+      el.children[0].textContent = p.nome || 'Sem nome';
+      el.children[1].textContent = p.blocos.length ? `${p.vezes}×  ${emMinutos(temposDaParte(p) * p.vezes)}` : 'vazia';
+      el.setAttribute('aria-pressed', i === pi);
+      return el;
+    }), botao('parte mais', 'maisParte', '+ Parte', () => {
+      $('novas').hidden = !$('novas').hidden;
+      if (!$('novas').hidden) $('novas').scrollIntoView({ block: 'nearest' });
+    }));
+    $('novas').replaceChildren(...Object.keys(PAPEL_DA_PARTE).map(nome => botao('op', 'nova' + nome, nome, () => {
+      const iguais = musica.partes.filter(p => p.nome.replace(/ \d+$/, '') === nome).length;
+      $('novas').hidden = true;
+      mudar(() => {
+        musica.partes.push(novaParte(iguais ? `${nome} ${iguais + 1}` : nome));
+        pi = musica.partes.length - 1;
+        alvo = null;
+      });
+    })));
+  }
+
+  function desenharParte() {
+    const p = parte();
+    if (document.activeElement !== $('ptNome')) $('ptNome').value = p.nome;
+    contador('ptVezes', p.vezes, 16, 'Tocar a parte', v => mudar(() => p.vezes = v));
+    escolhas('ptForca', Object.keys(FORCAS).map(k => ({ valor: k, texto: FORCAS[k][0] })), p.forca, v => mudar(() => p.forca = v));
+    escolhas('ptPeso', [
+      { valor: 'so', texto: 'Só o baixo' }, { valor: 'quinta', texto: '+ 5ª' }, { valor: 'oitava', texto: '+ oitava' }, { valor: 'tudo', texto: 'Total' }
+    ], p.peso, v => mudar(() => p.peso = v));
+    $('ptAntes').disabled = pi === 0;
+    $('ptDepois').disabled = pi === musica.partes.length - 1;
+    $('ptApagar').disabled = musica.partes.length === 1;
+  }
+
+  function desenharFila() {
+    const p = parte();
+    $('trilho').style.setProperty('--n', p.blocos.length + 1);
+    $('trilhoPonte').style.setProperty('--n', p.blocos.length + 1);
+    $('caixaPonte').hidden = p.blocos.length < 2;
+    $('blocos').replaceChildren(...p.blocos.map((x, i) => {
+      const c = caminho[i], div = document.createElement('div');
+      div.className = 'bloco cheio' + (i === alvo ? ' alvo' : '');
+      const bt = botao('', 'bloco' + i, `<strong>${c.cifra}</strong><span>${x.vezes}× a cada ${emTempos(x.cada)}</span>
+        <span class="batidas">${'<i></i>'.repeat(x.vezes)}</span>`, () => escolherBloco(i));
+      bt.setAttribute('aria-label', `Acorde ${i + 1}, ${c.cifra}: ${x.vezes} vezes, a cada ${emTempos(x.cada)}, ${JEITOS[x.jeito].texto}`);
+      bt.setAttribute('aria-pressed', i === alvo);
+      const tirar = botao('limpar', 'tirar' + i, '×', () => mudar(() => { p.blocos.splice(i, 1); alvo = null; }));
+      tirar.setAttribute('aria-label', `Tirar o acorde ${i + 1}, ${c.cifra}`);
+      div.append(bt, tirar);
+      return div;
+    }), (() => {
+      const div = document.createElement('div');
+      div.className = 'bloco' + (alvo === null ? ' alvo' : '');
+      div.append(botao('', 'blocoMais', '<strong>+</strong><span>Adicionar acorde</span>', () => { alvo = null; soltarTela(); desenhar(); explicarParte(); }));
+      return div;
+    })());
+  }
+
+  function desenharEditor() {
+    const x = alvo === null ? null : parte().blocos[alvo];
+    $('editor').hidden = !x;
+    $('caixaProntas').hidden = !!x;
+    $('rotFamilia').textContent = x
+      ? `Trocar ${caminho[alvo].cifra} por outro da família`
+      : `Escolha um acorde da família para adicionar. A barrinha mostra a tensão.`;
+    $('familia').replaceChildren(...GRAUS.map((d, g) => {
+      const el = botao('cartao', 'cartao' + g, `<span class="grau">${d.n}</span><span class="nome">${familia[g].nome}</span><span class="emocao">${d.emocao}</span>
+        <span class="tensao" role="img" aria-label="Tensão ${d.tensao} de 5">${[1,2,3,4,5].map(i => `<i class="${i <= d.tensao ? 'on' : ''}"></i>`).join('')}</span>`, () => colocar(g));
+      el.dataset.grau = g;
+      return el;
+    }));
+    $('prontas').replaceChildren(...PRONTAS.map((p, i) => botao('op', 'pronta' + i,
+      `${p.map(y => cifraDe(acordeDoBloco(y), y.baixo)).join('  ')}<small>${p.map(y => GRAUS[y.g].n).join(' – ')}</small>`,
+      () => mudar(() => { const r = ultimoRitmo(); parte().blocos.push(...p.map(y => ({ ...y, ...r }))); rolarFila = true; }))));
     if (!x) return;
+
+    $('rotRitmo').textContent = `${caminho[alvo].cifra}: repetir`;
+    contador('blVezes', x.vezes, 32, 'Repetir o acorde', v => ajustarRitmo({ vezes: v }));
+    escolhas('blCada', CADAS.map(([v, t]) => ({ valor: v, texto: t })), x.cada, v => ajustarRitmo({ cada: v }));
+    escolhas('blJeito', Object.keys(JEITOS).map(k => ({ valor: k, texto: JEITOS[k].texto })), x.jeito, v => ajustarRitmo({ jeito: v }));
+    $('blAntes').disabled = alvo === 0;
+    $('blDepois').disabled = alvo === parte().blocos.length - 1;
+
     const acorde = acordeDoBloco(x), raiz = familia[x.g].raiz;
-    const tom = new Set(ESCALA.map(e => mod(pc(st.tom) + e, 12)));
-    $('rotTempero').textContent = `Temperar o bloco ${st.alvo + 1}: opções de ${familia[x.g].nome} que combinam com o tom`;
+    const tom = new Set(ESCALA.map(e => mod(pc(musica.tom) + e, 12)));
+    $('rotTempero').textContent = `Tempero e baixo de ${familia[x.g].nome} que combinam com o tom. Mão direita: ${nomeVirada(caminho[alvo].posicao)}.`;
     escolhas('opTempero', Object.keys(TIPOS).map(k => ({ k, a: criarAcorde(raiz, k) }))
       .filter(({ a }) => a.notas.every(n => tom.has(n.pc)))
       .map(({ k, a }) => ({ valor: k, texto: a.nome, sub: TIPOS[k].clima })), acorde.tipo, v => temperar({ tipo: v }));
     escolhas('opBaixoBloco', LETRA_DO_BAIXO.map((_, i) => notaDoBaixo(acorde, i)).filter(n => tom.has(n.pc))
       .map(n => ({ valor: n.semitons, texto: n.semitons ? '/' + n.nome : n.nome, sub: !n.semitons ? '1ª' : n.papel === 'bx' ? 'fora' : PAPEIS[n.papel].grau, apagado: n.papel === 'bx' })), x.baixo, v => temperar({ baixo: v }));
   }
-  function temperar(p) {
-    Object.assign(st.blocos[st.alvo], p);
-    desenhar();
-    const i = caminho.findIndex(c => c.bloco === st.alvo), c = caminho[i];
-    professor(`${c.cifra}: ${TIPOS[c.acorde.tipo].clima.toLowerCase()}`, slidesDoAcorde(c.acorde, c.baixo));
-    if (!seq) { mostrarNotas(marcasDe(i)); tocarAcorde(marcasDe(i), st.estilo === 'dedilhado'); }
-  }
 
-  function mostrarBloco(i) { mostrarNotas(marcasDe(i)); acender(i); }
-  function acender(i) {
-    const c = i === null ? null : caminho[i];
-    document.querySelectorAll('.bloco').forEach(b => b.classList.toggle('tocando', !!c && +b.dataset.bloco === c.bloco));
-    document.querySelectorAll('.cartao').forEach(b => b.classList.toggle('tocando', !!c && +b.dataset.grau === c.grau));
-    document.querySelectorAll('#profCorpo li').forEach(li => li.classList.toggle('agora', !!c && +li.dataset.i === i));
+  /* ---------- Edição ---------- */
+  let rolarFila = false;
+  const foto = () => JSON.stringify(musica);
+  function guardar(antes = foto()) {
+    historico.push(antes);
+    if (historico.length > 60) historico.shift();
   }
-  function mudar(p) {
-    Object.assign(st, p);
+  function atualizar() {
     desenhar();
-    explicarPonte();
-    if (!caminho.length) { parar(); mostrarNotas([]); }
-    else if (!seq) { pararPrevia(); mostrarNotas(marcasDe(0)); }
+    explicarParte();
+    if (rolarFila) { $('trilho').scrollLeft = $('trilho').scrollWidth; rolarFila = false; }
+    if (!seq) { pararPrevia(); mostrarNotas(caminho.length ? marcasDe(alvo ?? 0) : []); }
+  }
+  function mudar(fn) {
+    guardar();
+    fn();
+    salvar();
+    soltarTela();
+    atualizar();
+  }
+  // Mexeu durante a música? A tela para de acompanhar, para não fugir da sua mão.
+  function soltarTela() { if (seq) seq.seguir = false; }
+  function ouvir(i) {
+    if (seq) return;
+    mostrarNotas(marcasDe(i));
+    tocarAcorde(marcasDe(i), parte().blocos[i].jeito === 'dedilhado');
+  }
+  function abrirParte(i) {
+    pi = i;
+    alvo = null;
+    if (seq) seq.seguir = i === seq.p;     // voltar à parte que está tocando volta a acompanhar
+    atualizar();
+    $('trilho').scrollLeft = 0;
+  }
+  function escolherBloco(i) {
+    alvo = i;
+    soltarTela();
+    desenhar();
+    explicarAcorde();
+    ouvir(i);
+  }
+  function explicarAcorde() {
+    const c = caminho[alvo];
+    professor(`${c.cifra}: ${TIPOS[c.acorde.tipo].clima.toLowerCase()}`, slidesDoAcorde(c.acorde, c.baixo));
+  }
+  function temperar(p) {
+    mudar(() => Object.assign(parte().blocos[alvo], p));
+    explicarAcorde();
+    ouvir(alvo);
+  }
+  function ajustarRitmo(p) {
+    mudar(() => Object.assign(parte().blocos[alvo], p));
+    explicarRitmo(parte().blocos[alvo]);
+  }
+  // Acorde novo herda o ritmo do último da parte
+  function ultimoRitmo() {
+    const u = parte().blocos.at(-1) || RITMO;
+    return { vezes: u.vezes, cada: u.cada, jeito: u.jeito };
   }
   function colocar(g) {
-    const bloco = st.alvo;
-    st.blocos[bloco] = b(g);
-    st.alvo = (bloco + 1) % 4;
-    desenhar();
+    mudar(() => {
+      const bs = parte().blocos;
+      if (alvo === null) { bs.push(b(g, null, 0, ultimoRitmo())); rolarFila = true; }
+      else Object.assign(bs[alvo], { g, tipo: null, baixo: 0 });
+    });
     explicarGrau(g);
-    if (!seq) {
-      const i = caminho.findIndex(c => c.bloco === bloco);
-      mostrarNotas(marcasDe(i));
-      tocarAcorde(marcasDe(i), st.estilo === 'dedilhado');
-    }
+    ouvir(alvo ?? parte().blocos.length - 1);
+  }
+  function trocarLugar(lista, i, passo) { [lista[i], lista[i + passo]] = [lista[i + passo], lista[i]]; }
+  function abrirMusica(id) {
+    parar();
+    banco.atual = id;
+    musica = banco.lista[id];
+    historico = [];
+    pi = 0;
+    alvo = null;
+    salvar();
+    atualizar();
   }
 
-  /* Sequenciador: agenda cada colcheia um pouco antes da hora, no relógio do áudio */
-  function iniciar() {
-    if (!caminho.length) return professor('Falta escolher', [['Por onde começar', 'Os blocos estão vazios. Toque em um cartão da família, ou em um dos caminhos prontos.']]);
+  /* ---------- Tocar: agenda cada batida um pouco antes da hora, no relógio do áudio ---------- */
+  const PASSOS = 4;                       // cada tempo dividido em 4
+  function iniciar(modo) {
+    parar();
+    const vazio = modo === 'parte' ? !parte().blocos.length : !musica.partes.some(p => p.blocos.length);
+    if (vazio) return professor('Falta escolher', [['Por onde começar', 'Ainda não há acordes aqui. Toque em um cartão da família, ou em um dos caminhos prontos.']]);
     pararPrevia();
-    explicarPonte();
-    seq = { motor: Som.motor, proximo: Som.agora() + .12, passo: 0, i: 0, ativo: null, telas: new Set() };
+    seq = { modo, motor: Som.motor, proximo: Som.agora() + .12, passo: 0, p: modo === 'parte' ? pi : 0, volta: 0, i: 0, ativo: null, seguir: true, telas: new Set() };
     seq.timer = setInterval(pulsar, 25);
-    $('tocarLoop').textContent = 'Parar';
+    botoes();
   }
   function parar() {
     if (!seq) return;
@@ -1318,46 +1641,152 @@ const Musica = (() => {
     seq.telas.forEach(clearTimeout);
     seq = null;
     Som.cala();
-    acender(null);
-    $('tocarLoop').textContent = 'Tocar em loop';
+    acender();
+    botoes();
+  }
+  function botoes() {
+    $('tocarMusica').textContent = seq?.modo === 'musica' ? 'Parar' : 'Tocar a música';
+    $('tocarParte').textContent = seq?.modo === 'parte' ? 'Parar' : 'Repetir só esta parte';
+    if (!seq) $('onde').textContent = '';
+  }
+  // Deixa seq apontando para um acorde que existe, pulando partes vazias. false = acabou.
+  function achar() {
+    for (let k = 0; k < musica.partes.length + 3; k++) {
+      const p = musica.partes[seq.p];
+      if (!p) {
+        if (seq.modo === 'musica' && !repetir) return false;
+        Object.assign(seq, { p: 0, volta: 0, i: 0 });
+        continue;
+      }
+      if (p.blocos.length && seq.i >= p.blocos.length) { seq.i = 0; seq.volta++; }
+      if (p.blocos.length && (seq.modo === 'parte' || seq.volta < p.vezes)) return true;
+      if (seq.modo === 'parte') return false;
+      Object.assign(seq, { p: seq.p + 1, volta: 0, i: 0 });
+    }
+    return false;
+  }
+  function naTela(quando, fn) {
+    const id = setTimeout(() => { if (!seq) return; seq.telas.delete(id); fn(); }, Math.max(0, (quando - Som.agora()) * 1000));
+    seq.telas.add(id);
   }
   function pulsar() {
-    if (seq.motor !== Som.motor) { seq.motor = Som.motor; seq.proximo = Som.agora() + .1; } // piano real terminou de carregar
+    if (seq.fim) return;
+    if (seq.motor !== Som.motor) { seq.motor = Som.motor; seq.proximo = Som.agora() + .1; }   // piano real terminou de carregar
     const agora = Som.agora(), folga = document.hidden ? 1.2 : .12;
     if (seq.proximo < agora - .5) seq.proximo = agora + .05;       // a aba ficou dormindo: retoma sem atropelo
-    while (seq && seq.proximo < agora + folga) {
-      const colcheia = 30 / st.bpm, t = seq.proximo;
+    while (seq.proximo < agora + folga) {
+      const t = seq.proximo, dt = 60 / musica.bpm / PASSOS;
       if (seq.passo === 0) {
-        if (seq.i >= caminho.length) seq.i = 0;
-        const i = seq.i, relogio = setTimeout(() => {
-          if (!seq || i >= caminho.length) return;
-          seq.telas.delete(relogio);
-          seq.ativo = i;
-          mostrarBloco(i);
-        }, Math.max(0, (t - agora) * 1000));
-        seq.telas.add(relogio);
-        seq.acorde = caminho[i];
+        if (!achar()) { seq.fim = true; naTela(t + .4, parar); return; }
+        const p = musica.partes[seq.p];
+        seq.item = { ...caminhoDe(seq.p)[seq.i], ...p.blocos[seq.i], forca: FORCAS[p.forca][1] };
       }
-      const { esq, dir } = seq.acorde, resto = (8 - seq.passo) * colcheia;
-      if (seq.passo === 0) esq.forEach((n, i) => Som.nota(n.midi, { quando: t, dur: resto, forca: i ? .42 : .6 }));
-      if (st.estilo === 'bloco') {
-        if (seq.passo === 0 || seq.passo === 4)
-          dir.forEach(n => Som.nota(n.midi, { quando: t, dur: 4 * colcheia, forca: seq.passo ? .4 : .55 }));
-      } else {
-        const k = (dir.length > 3 ? [0, 1, 2, 3, 2, 1, 2, 3] : [0, 1, 2, 1, 0, 1, 2, 1])[seq.passo];
-        Som.nota(dir[k].midi, { quando: t, dur: Math.min(resto, 4 * colcheia), forca: seq.passo ? .45 : .55 });
-      }
-      seq.proximo += colcheia;
-      if (++seq.passo === 8) { seq.passo = 0; seq.i = (seq.i + 1) % caminho.length; }
+      batida(seq.item, seq.passo, t, dt);
+      seq.proximo += dt;
+      if (++seq.passo >= tempos(seq.item) * PASSOS) { seq.passo = 0; seq.i++; }
     }
   }
+  function batida(x, passo, t, dt) {
+    const cada = x.cada * PASSOS, resto = tempos(x) * PASSOS - passo, bate = passo % cada === 0;
+    const som = (n, dur, forca) => Som.nota(n.midi, { quando: t, dur: Math.min(dur, resto) * dt, forca: Math.min(1, forca * x.forca) });
+    const direita = (dur, forca) => x.dir.forEach(n => som(n, dur, forca));
+    // o baixo não repica mais rápido que a cada 2 tempos, para não embolar o grave
+    const bateBaixo = bate && (x.jeito === 'alternado' && cada >= PASSOS || passo % (2 * PASSOS) === 0 || cada >= 2 * PASSOS);
+    if (bateBaixo) x.esq.forEach((n, i) => som(n, Math.max(cada, 2 * PASSOS), i ? .42 : .6));
+    if (x.jeito === 'junto' && bate) direita(cada, passo ? .43 : .55);
+    if (x.jeito === 'alternado' && passo % cada === cada / 2) direita(cada / 2, .48);
+    if (x.jeito === 'dedilhado' && passo % 2 === 0) {
+      const desenho = x.dir.length > 3 ? [0, 1, 2, 3, 2, 1, 2, 3] : [0, 1, 2, 1, 0, 1, 2, 1];
+      som(x.dir[desenho[passo % Math.max(cada, 2 * PASSOS) / 2 % 8]], 2 * PASSOS, bate ? .55 : .45);
+    }
+    if (bate) {
+      const { p, i, volta } = seq, n = passo / cada;
+      naTela(t, () => mostrarBatida(p, i, volta, n));
+    }
+  }
+  function mostrarBatida(p, i, volta, n) {
+    const dados = musica.partes[p];
+    if (!dados?.blocos[i]) return;
+    const mudouParte = !seq.ativo || seq.ativo.p !== p;
+    seq.ativo = { p, i, n, volta };
+    if (seq.seguir && pi !== p) { pi = p; alvo = null; desenhar(); }
+    if (seq.seguir && mudouParte) explicarParte();
+    if (n === 0 || mudouParte) mostrarNotas(marcasDe(i, caminhoDe(p)));
+    acender();
+    const feito = volta % dados.vezes * temposDaParte(dados) + dados.blocos.slice(0, i).reduce((s, x) => s + tempos(x), 0) + (n + 1) * dados.blocos[i].cada;
+    document.querySelectorAll('.parte > i').forEach((el, k) => el.style.width = k === p ? Math.min(100, feito / (temposDaParte(dados) * dados.vezes) * 100) + '%' : '');
+    $('onde').textContent = seq.modo === 'parte' ? `${dados.nome}, em loop` : `${dados.nome}, ${volta + 1} de ${dados.vezes}`;
+  }
+  function acender() {
+    $('musica').classList.toggle('assistindo', !!seq?.seguir);
+    const a = seq?.ativo, aqui = a && a.p === pi ? a : null;
+    document.querySelectorAll('.parte').forEach((el, k) => el.classList.toggle('tocando', !!a && k === a.p));
+    if (!a) document.querySelectorAll('.parte > i').forEach(el => el.style.width = '');
+    document.querySelectorAll('.bloco.cheio').forEach((el, k) => {
+      const este = aqui?.i === k;
+      el.classList.toggle('tocando', este);
+      el.querySelectorAll('.batidas i').forEach((b, n) => b.classList.toggle('on', este && n <= aqui.n));
+      if (este && seq.seguir && aqui.n === 0) {
+        const tr = $('trilho');
+        if (el.offsetLeft < tr.scrollLeft || el.offsetLeft + el.offsetWidth > tr.scrollLeft + tr.clientWidth)
+          tr.scrollTo({ left: Math.max(0, el.offsetLeft - 20), behavior: 'smooth' });
+      }
+    });
+    const grau = aqui ? caminho[aqui.i]?.grau : null;
+    document.querySelectorAll('.cartao').forEach(el => el.classList.toggle('tocando', +el.dataset.grau === grau));
+    document.querySelectorAll('#profCorpo li').forEach(li => li.classList.toggle('agora', !!aqui && +li.dataset.i === aqui.i));
+  }
 
-  $('tocarLoop').onclick = () => seq ? parar() : iniciar();
-  $('bpm').oninput = e => { st.bpm = +e.target.value; $('bpmTxt').textContent = st.bpm + ' bpm'; };
+  /* ---------- Controles fixos ---------- */
+  $('tocarMusica').onclick = () => seq?.modo === 'musica' ? parar() : iniciar('musica');
+  $('tocarParte').onclick = () => seq?.modo === 'parte' ? parar() : iniciar('parte');
+  $('repetir').onchange = e => repetir = e.target.checked;
+  $('desfazer').onclick = () => {
+    if (!historico.length) return;
+    const { nome, bpm } = musica;
+    musica = { ...JSON.parse(historico.pop()), nome, bpm };
+    alvo = null;
+    salvar();
+    soltarTela();
+    atualizar();
+  };
+  $('bpm').oninput = e => { musica.bpm = +e.target.value; desenharMapa(); salvar(); };
+  $('muNome').oninput = e => { musica.nome = e.target.value; salvar(); };
+  let antesDoNome;
+  $('ptNome').onfocus = () => antesDoNome = foto();
+  $('ptNome').oninput = e => { parte().nome = e.target.value; salvar(); desenharMapa(); };
+  $('ptNome').onchange = () => { guardar(antesDoNome); antesDoNome = foto(); $('desfazer').disabled = false; };
+  $('muSalvas').onchange = e => { if (e.target.value) abrirMusica(e.target.value); };
+  $('muNova').onclick = () => {
+    const id = 'm' + Date.now();
+    banco.lista[id] = { nome: 'Nova música', tom: musica.tom, bpm: musica.bpm, partes: [novaParte('Verso')] };
+    abrirMusica(id);
+    $('muNome').focus();
+    $('muNome').select();
+  };
+  $('muApagar').onclick = () => {
+    if (!confirm(`Apagar a música “${musica.nome || 'Sem nome'}”? Isso não pode ser desfeito.`)) return;
+    delete banco.lista[banco.atual];
+    if (!Object.keys(banco.lista).length) banco.lista.m1 = exemplo();
+    abrirMusica(Object.keys(banco.lista)[0]);
+  };
+  $('ptAntes').onclick = () => mudar(() => { trocarLugar(musica.partes, pi, -1); pi--; });
+  $('ptDepois').onclick = () => mudar(() => { trocarLugar(musica.partes, pi, 1); pi++; });
+  $('ptDuplicar').onclick = () => mudar(() => { musica.partes.splice(pi + 1, 0, JSON.parse(JSON.stringify(parte()))); pi++; alvo = null; });
+  $('ptApagar').onclick = () => mudar(() => { musica.partes.splice(pi, 1); pi = Math.max(0, pi - 1); alvo = null; });
+  $('blAntes').onclick = () => mudar(() => { trocarLugar(parte().blocos, alvo, -1); alvo--; });
+  $('blDepois').onclick = () => mudar(() => { trocarLugar(parte().blocos, alvo, 1); alvo++; });
+  $('blTodos').onclick = () => mudar(() => {
+    const { vezes, cada, jeito } = parte().blocos[alvo];
+    parte().blocos.forEach(x => Object.assign(x, { vezes, cada, jeito }));
+  });
+  // a fila e o desenho da ponte rolam juntos
+  $('trilho').onscroll = () => $('trilhoPonte').scrollLeft = $('trilho').scrollLeft;
+  $('trilhoPonte').onscroll = () => $('trilho').scrollLeft = $('trilhoPonte').scrollLeft;
   addEventListener('resize', () => { if (aba === 'musica') desenharPonte(); });
 
   return {
-    entrar() { desenhar(); explicarPonte(); mostrarNotas(caminho.length ? marcasDe(0) : []); $('aoVivo').textContent = ''; },
+    entrar() { $('aoVivo').textContent = ''; atualizar(); },
     sair() { parar(); pararPrevia(); }
   };
 })();
