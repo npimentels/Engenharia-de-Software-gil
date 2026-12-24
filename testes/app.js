@@ -35,8 +35,7 @@ async function abrir(navegador, { arquivo = SITE, som = 'off', guardado, ...cont
 const gravar = (p, musica, { modo = 'musica', max = 4000 } = {}) => p.evaluate(async ({ musica, modo, max }) => {
   const nota = Som.nota, agora = Som.agora, L = [];
   if (musica) { window.__m = musica; T.v("banco.lista.teste = window.__m; abrirMusica('teste')"); }
-  const bpm = T.v('musica.bpm');
-  T.v('musica.bpm = 6000');
+  T.v('treino = 6000 / musica.bpm');      // acelera só o relógio: o andamento da música continua o mesmo para as frases
   Som.nota = (m, o = {}) => { if (L.length < max) L.push([o.quando, m, o.dur, o.forca, o.solta]); };
   Som.agora = () => T.v('seq ? seq.proximo : 100');
   T.v(`iniciar('${modo}')`);
@@ -44,7 +43,7 @@ const gravar = (p, musica, { modo = 'musica', max = 4000 } = {}) => p.evaluate(a
   while (T.v('!!seq && !seq.fim') && L.length < max && Date.now() < fim) await new Promise(r => setTimeout(r, 5));
   T.v('parar()');
   Som.nota = nota; Som.agora = agora;
-  T.v(`musica.bpm = ${bpm}`);
+  T.v('treino = 1');
   const red = x => Math.round(x * 1000) / 1000;
   return L.map(([q, m, d, f, s]) => [red((q - zero) / .01), m, red(d / .01), red(f), ...(s === undefined ? [] : [s])]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }, { musica, modo, max });

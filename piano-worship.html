@@ -189,6 +189,7 @@ select.campo { width: 98px; padding-inline: 8px; }
 .bloco strong { font-family: var(--display); font-size: 24px; line-height: 1.1; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 22px; }
 .bloco span { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .batidas { display: flex; gap: 2px; margin-top: 7px; }
+.batidas i.barra { margin-left: 6px; }
 .batidas i { flex: 1; height: 5px; border-radius: 2px; background: var(--line); }
 .bloco.tocando .batidas i { background: #c9c4b8; }
 .bloco.tocando .batidas i.on { background: var(--bg); }
@@ -438,6 +439,13 @@ select.campo { width: 98px; padding-inline: 8px; }
           <label class="rotulo" for="bpm">Velocidade: <span id="bpmTxt"></span></label>
           <input id="bpm" type="range" min="40" max="160">
         </div>
+        <div class="grupo">
+          <label class="rotulo" for="muCompasso">Compasso</label>
+          <div class="opcoes">
+            <select class="campo" id="muCompasso"></select>
+            <select class="campo" id="muSub" aria-label="Em quantas partes cada tempo se divide"></select>
+          </div>
+        </div>
       </div>
 
       <div class="grupo mapa-musica">
@@ -473,7 +481,7 @@ select.campo { width: 98px; padding-inline: 8px; }
       <div id="editor">
         <div class="ritmo">
           <div><span class="rotulo" id="rotRitmo"></span><div class="contador" id="blVezes"></div></div>
-          <div><span class="rotulo">a cada (tempos)</span><div class="opcoes notas" id="blCada" role="group" aria-label="A cada quantos tempos"></div></div>
+          <div><span class="rotulo" id="rotCada"></span><div class="opcoes notas" id="blCada" role="group" aria-label="A cada quantos tempos"></div></div>
           <div><span class="rotulo">de que jeito</span><div class="opcoes" id="blJeito" role="group" aria-label="Jeito de tocar"></div></div>
           <div class="opcoes ferramentas">
             <button class="op" id="blTodos">Usar na parte toda</button>
@@ -1244,7 +1252,7 @@ const Musica = (() => {
     'Ponte': 'Leva a outro lugar antes de voltar. Costuma começar baixinho e terminar no ponto mais alto.',
     'Final': 'Fecha a porta com carinho. Menos batidas, notas longas, e termine em casa.'
   };
-  const CADAS = [[.5, '½'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [8, '8']];
+  const CADAS = [1, 2, 3, 4, 8];
   const JEITOS = {
     junto:     { texto: 'Junto',           conta: 'Todas as notas caem ao mesmo tempo, como palmas da igreja.' },
     dedilhado: { texto: 'Dedilhado',       conta: 'As notas entram uma a uma, como gotas. Enche o espaço sem pesar.' },
@@ -1253,17 +1261,45 @@ const Musica = (() => {
   const FORCAS = { suave: ['Suave', .65], media: ['Média', 1], forte: ['Forte', 1.35] };
   const nomeVirada = p => p ? `${p}ª virada` : 'original';
   const tempos = x => x.vezes * x.cada;
-  /* A régua do tempo. sub = em quantas partes o tempo se divide; B = subdivisões que o agendador conta por tempo.
-     Meio tempo (binário) e um terço de tempo (ternário) valem sempre 2 subdivisões. */
-  const medida = () => ({ sub: 2, B: 4 });
+  /* Compassos. tempos = pulsos por compasso; sub = em quantas partes cada pulso se divide;
+     acento = 2 forte, 1 médio, 0 fraco. Nos compostos (6/8 e 12/8) o pulso é um grupo de três. */
+  const COMPASSOS = {
+    '2/4':  { tempos: 2, sub: 2, acento: [2, 0],       sub2: 'marcha',         conta: '<b>UM</b>, dois', imagem: 'Esquerda, direita. É o passo de quem marcha.', uso: 'Corinhos animados e músicas de caminhada.' },
+    '3/4':  { tempos: 3, sub: 2, acento: [2, 0, 0],    sub2: 'valsa',          conta: '<b>UM</b>, dois, três', imagem: 'Um passo grande e dois pequenos, como em uma valsa.', uso: 'Hinos e adorações que giram, com sensação de roda.' },
+    '4/4':  { tempos: 4, sub: 2, acento: [2, 0, 1, 0], sub2: 'o mais comum',   conta: '<b>UM</b>, dois, <b>três</b>, quatro', imagem: 'Caminhar em ritmo firme. O primeiro passo pisa mais forte e o terceiro ajuda.', uso: 'A maioria das músicas de adoração de hoje.' },
+    '6/8':  { tempos: 2, sub: 3, acento: [2, 1],       sub2: 'embalo de dois', conta: '<b>UM</b>-e-a, <b>dois</b>-e-a', imagem: 'Um barco balançando: a onda vai e a onda volta. São dois balanços, cada um com três notinhas dentro.', uso: 'Adorações que embalam, daquelas em que a igreja balança sem perceber.' },
+    '12/8': { tempos: 4, sub: 3, acento: [2, 0, 1, 0], sub2: 'embalo de quatro', conta: '<b>UM</b>-e-a, dois-e-a, <b>três</b>-e-a, quatro-e-a', imagem: 'O mesmo barco em um rio mais largo: quatro balanços até a frase dar a volta.', uso: 'Baladas gospel e músicas lentas com muito balanço.' }
+  };
+  /* A régua do tempo. B = subdivisões que o agendador conta por pulso.
+     Meio tempo (binário) e um terço de tempo (ternário) valem sempre 2 subdivisões.
+     Música sem compasso é "Livre": nenhum tempo pesa mais que outro, como nas músicas antigas. */
+  const reguas = new Map();
+  function medida(compasso = musica.compasso, divisao = musica.sub) {
+    const chave = compasso + '|' + divisao;
+    if (!reguas.has(chave)) {
+      const c = COMPASSOS[compasso], sub = c && divisao || c?.sub || 2;
+      reguas.set(chave, { tempos: c?.tempos || 0, acento: c?.acento, composto: c?.sub === 3, sub, B: sub * 2, barra: (c?.tempos || 0) * sub * 2 });
+    }
+    return reguas.get(chave);
+  }
+  // Peso de um instante contado do começo da parte: 2 forte, 1 médio, 0 fraco, -1 fora do tempo
+  const pesoDoTempo = (q, m) => mod(q, m.B) > .01 ? -1 : m.acento[Math.round(mod(q, m.barra) / m.B) % m.tempos];
+  const ACENTO = { 2: 1.12, 1: 1.02, 0: .92, '-1': .84 };
   const tiquesDe = x => Math.round(tempos(x) * medida().B);
+  // Em que subdivisão da parte o acorde k começa. Cada parte, e cada volta dela, começa um compasso.
+  const posicaoDe = (i, k) => musica.partes[i].blocos.slice(0, k).reduce((n, x) => n + tiquesDe(x), 0);
   const temposDaParte = p => p.blocos.reduce((n, x) => n + tempos(x), 0);
-  const emTempos = n => `${String(n).replace('.5', '½').replace(/^0(?=½)/, '')} ${n > 1 ? 'tempos' : 'tempo'}`;
+  const pulso = n => (medida().composto ? 'pulso' : 'tempo') + (n > 1.01 ? 's' : '');
+  function emNumero(n) {
+    const inteiro = Math.floor(n + .01), resto = Math.round((n - inteiro) * 6);
+    return (inteiro || !resto ? inteiro : '') + ({ 2: '⅓', 3: '½', 4: '⅔' }[resto] || '');
+  }
+  const emTempos = n => `${emNumero(n)} ${pulso(n)}`;
   const emMinutos = n => { const t = Math.round(n * 60 / musica.bpm); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 
   function exemplo() {
     const longo = { vezes: 1, cada: 4, jeito: 'dedilhado' }, pulso = { vezes: 4, cada: 1, jeito: 'junto' };
-    return { nome: 'Exemplo', tom: 'C', bpm: 72, enche: 'medio', partes: [
+    return { nome: 'Exemplo', tom: 'C', bpm: 72, compasso: '4/4', enche: 'medio', partes: [
       novaParte('Introdução', [b(3, 'add9', 0, longo), b(0, null, 4, longo)], 1, 'suave'),
       novaParte('Verso', [b(0), b(4, null, 4), b(5, 'm7'), b(3)], 2),
       novaParte('Refrão', [b(3, null, 0, pulso), b(0, null, 0, pulso), b(4, null, 0, pulso), b(5, null, 0, pulso)], 2, 'forte', 'tudo'),
@@ -1276,10 +1312,16 @@ const Musica = (() => {
   const valida = m => m && ['C','G','D','A','E','F'].includes(m.tom) && m.bpm > 0 && Array.isArray(m.partes) && m.partes.length > 0
     && m.partes.every(p => typeof p.nome === 'string' && p.vezes > 0 && FORCAS[p.forca] && Array.isArray(p.blocos)
       && p.blocos.every(x => (GRAUS[x.g] || x.fora >= 0 && x.fora < 12) && (!x.tipo || TIPOS[x.tipo]) && x.vezes > 0 && x.cada > 0 && JEITOS[x.jeito]));
+  // Campo novo com valor estranho é descartado sozinho: a música nunca se perde por causa dele
+  function limpar(m) {
+    if (!COMPASSOS[m.compasso]) delete m.compasso;
+    if (!m.compasso || ![2, 3].includes(m.sub) || m.sub === COMPASSOS[m.compasso].sub) delete m.sub;
+    return m;
+  }
   let banco = { atual: 'm1', lista: { m1: exemplo() } };
   try {
     const lido = JSON.parse(localStorage.getItem(CHAVE));
-    const boas = Object.entries(lido?.lista || {}).filter(([, m]) => valida(m));
+    const boas = Object.entries(lido?.lista || {}).filter(([, m]) => valida(m)).map(([k, m]) => [k, limpar(m)]);
     if (boas.length) banco = { lista: Object.fromEntries(boas), atual: boas.some(([k]) => k === lido.atual) ? lido.atual : boas[0][0] };
   } catch { /* sem armazenamento: segue só na memória */ }
   function salvar() {
@@ -1441,13 +1483,13 @@ const Musica = (() => {
   const FAZER = {
     passagem(x, prox, total) {
       if (!prox) return [];
-      const largo = total >= 4 * medida().B && x.cada >= 2, n = largo ? 4 : 2, inicio = total - n * 2;
+      const { B, sub } = medida(), largo = total >= 4 * B && x.cada >= 2, n = largo ? 2 * sub : sub, inicio = total - n * 2;
       const topo = x.dir.at(-1).midi, segunda = x.dir.at(-2).midi, chegada = prox.dir.at(-1);
       const notas = notasEntre(escalaDe(x.acorde), Math.max(60, topo - 9), Math.min(ULTIMA, topo + 9));
       return variados(caminhosAte(notas, n, chegada.midi, l => {
         let c = Math.abs(l[0].midi - topo) > 4 ? 3 : l[0].midi === topo ? .8 : 0;
         l.forEach((k, i) => {
-          if (i % 2 === 0 && !doAcorde(x, k)) c += .7;                       // no tempo forte, prefere nota do acorde
+          if (i % sub === 0 && !doAcorde(x, k)) c += .7;                      // no tempo forte, prefere nota do acorde
           if (k.midi <= segunda) c += .8;                                    // não cruza com o resto da mão
           if (k.midi === chegada.midi) c += .7;                              // não entrega a chegada antes da hora
           if (i && Math.abs(k.midi - l[i - 1].midi) > 2) c += .6;            // prefere passo a salto
@@ -1463,7 +1505,7 @@ const Musica = (() => {
       if (!prox) return [];
       const de = x.esq[0].midi, chegada = prox.esq[0], ate = chegada.midi;
       const notas = notasEntre(escalaDe(x.acorde), Math.max(PRIMEIRA, Math.min(de, ate) - 4), Math.max(de, ate) + 4);
-      const passo = total >= 4 * medida().B ? 4 : 2, todos = [];
+      const { B } = medida(), cheio = total >= 4 * B, todos = [];
       for (const n of [1, 2]) todos.push(...caminhosAte(notas, n, ate, l => {
         const lo = Math.min(de, ate), hi = Math.max(de, ate);
         let c = Math.max(0, Math.abs(l[0].midi - de) - 2) * .25 + (l[0].midi === de ? 1.5 : 0);
@@ -1472,18 +1514,22 @@ const Musica = (() => {
         return c + (n === 1 && hi - lo > 4 ? .9 : 0);                        // distância grande pede duas notas
       }));
       return variados(todos, c => c.notas.map(k => k.midi).join()).map(c => {
-        const t = c.notas.length === 1 ? 4 : passo, inicio = total - c.notas.length * t;
-        return { inicio, corta: 'esq', notas: c.notas.map((k, i) => ({ ...k, mao: 'esq', tique: inicio + i * t, dur: t })), chegada,
+        // uma nota por pulso; se o espaço é curto, as duas dividem o último
+        const duracoes = c.notas.length === 1 ? [B] : cheio ? [B, B] : [B - 2, 2], inicio = total - duracoes.reduce((a, d) => a + d);
+        return { inicio, corta: 'esq', notas: c.notas.map((k, i) => ({ ...k, mao: 'esq', tique: inicio + (i && duracoes[0]), dur: duracoes[i] })), chegada,
           porque: 'Em vez de o chão pular, ele anda. O ouvido percebe o próximo acorde chegando antes de ele soar.' };
       });
     },
     brilho(x, prox, total) {
-      const n = total >= 4 * medida().B && x.cada >= 2 ? 4 : 2, inicio = total - n * 2;
+      const { B, sub } = medida(), n = total >= 4 * B && x.cada >= 2 ? 2 * sub : sub, inicio = total - n * 2;
       const topo = x.dir.at(-1).midi, chegada = prox?.dir.at(-1);
       const p = notasEntre(new Map(x.acorde.notas.map(k => [k.pc, k.nome])), Math.min(topo, 72), ULTIMA).slice(-4);
       if (p.length < 3) return [];
       const u = p.length - 1;
-      const desenhos = n === 4 ? [[u - 2, u - 1, u, u - 1], [u, u - 1, u - 2, u - 1], [u - 2, u, u - 1, u]] : [[u - 1, u], [u, u - 1], [u - 2, u]];
+      const desenhos = {
+        4: [[u - 2, u - 1, u, u - 1], [u, u - 1, u - 2, u - 1], [u - 2, u, u - 1, u]], 2: [[u - 1, u], [u, u - 1], [u - 2, u]],
+        6: [[u - 2, u - 1, u, u - 1, u, u - 1], [u, u - 1, u - 2, u - 1, u - 2, u - 1], [u - 2, u, u - 1, u, u - 2, u]], 3: [[u - 2, u - 1, u], [u, u - 1, u - 2], [u - 2, u, u - 1]]
+      }[n];
       return desenhos.map(d => ({
         inicio, corta: 'nada', notas: d.map((i, k) => ({ ...p[i], mao: 'dir', tique: inicio + k * 2, dur: Math.max(2, total - inicio - k * 2) })), chegada,
         porque: 'São as mesmas notas do acorde, só que no alto e uma a uma. Por isso nunca soam erradas: é a hora de respirar entre uma frase e outra.'
@@ -1491,7 +1537,7 @@ const Musica = (() => {
     },
     acorde(x, prox, total, peso) {
       if (!prox) return [];
-      const inicio = total - (total >= 8 * medida().B ? 8 : 4), dA = x.esq[0].pc, dB = prox.esq[0].pc;
+      const { B } = medida(), inicio = total - (total >= 8 * B ? 2 * B : B), dA = x.esq[0].pc, dB = prox.esq[0].pc;
       const volta = (a, b) => { const d = mod(b - a, 12); return d > 6 ? d - 12 : d; };
       const todos = [];
       familia.slice(0, 6).forEach((ac, g) => ac.notas.forEach((nb, inv) => {
@@ -1742,7 +1788,7 @@ const Musica = (() => {
     }
     if (tipo === 'antecipa' && ritmo.notas[n - 1].em % B === 0) k += .4;
     k += Math.abs(ritmo.w - Math.min(4, Math.max(1, z.tempos / 2))) * .3;          // metade do acorde respira
-    k += Math.abs(n / ritmo.w - (gosto.densidade || sub + .5)) * .22 + (n < 4 && z.tempos > 2 ? .9 : 0);
+    k += Math.abs(n / ritmo.w - (gosto.densidade || sub + .5)) * .22 + (n > 3 ? 0 : z.tempos > 2 ? .9 : .3);
     k += { lisa: .1, corrida: .35, entra: .1, tercina: .3 }[ritmo.nome] || 0;
     return k - (gosto.ritmos?.[ritmo.nome] || 0);
   }
@@ -1880,7 +1926,7 @@ const Musica = (() => {
     const tipo = x.enche || automaticos.get(i)[k], prox = proximoDe(i, k, volta, soParte);
     // guarda pelo conteúdo: editar um acorde não obriga a recalcular os outros
     const eu = caminhoDe(i)[k], altura = c => c ? c.cifra + [...c.esq, ...c.dir].map(n => n.midi) : '';
-    const chave = [musica.tom, musica.bpm, p.peso, tipo, x.varia || 0, x.vezes, x.cada, x.jeito, !!x.anda, altura(eu), altura(prox)].join('|');
+    const chave = [musica.tom, musica.bpm, musica.compasso, musica.sub, p.peso, tipo, x.varia || 0, x.vezes, x.cada, x.jeito, !!x.anda, altura(eu), altura(prox)].join('|');
     if (!guardados.has(chave)) {
       if (guardados.size > 600) guardados.clear();
       guardados.set(chave, preencher({ ...eu, ...x }, prox, tipo, p.peso, x.varia));
@@ -1888,20 +1934,25 @@ const Musica = (() => {
     return guardados.get(chave);
   }
   const resumo = f => f.cifra || f.notas.map(n => falar(n.nome)).join(' ');
-  const noTempo = q => `${Math.floor(q / medida().B) + 1}${q % medida().B ? ' e meio' : ''}`;
+  // Em que tempo cai a subdivisão q do acorde escolhido: "3 e meio", "2 do 2º compasso"
+  function noTempo(q) {
+    const { B, sub, barra } = medida(), pos = barra ? posicaoDe(pi, alvo) : 0, em = pos + q, parte = mod(em, B) / 2;
+    const n = Math.floor((barra ? mod(em, barra) : em) / B + .001) + 1, depois = barra ? Math.floor(em / barra) - Math.floor(pos / barra) : 0;
+    return n + (parte > .01 ? sub === 2 ? ' e meio' : `, ${Math.floor(parte) + 1}ª nota` : '') + (depois ? ` do ${depois + 1}º compasso` : '');
+  }
 
   function explicarEnche() {
     const c = caminho[alvo], x = parte().blocos[alvo], f = encheDe(pi, alvo), prox = proximoDe(pi, alvo);
     if (!f) return professor(`${c.cifra}: deixar respirar`, [
-      ['Sem preenchimento', tempos(x) < 2 ? 'Este acorde dura menos de 2 tempos, então não sobra espaço. Aumente a duração se quiser preencher.'
+      ['Sem preenchimento', tempos(x) < 2 ? `Este acorde dura menos de 2 ${pulso(2)}, então não sobra espaço. Aumente a duração se quiser preencher.`
         : !prox ? 'É o último acorde da música. Deixe soar: o silêncio também é preenchimento.'
         : 'Aqui não entra nada, e tudo bem. Preencher tudo cansa: é como alguém que nunca para de falar.']
     ]);
     if (f.frase) return explicarFrase(c, f, prox);
-    const passos = [`Do tempo 1 até aqui: segure o ritmo de <b>${c.cifra}</b>.`];
+    const passos = [`Segure o ritmo de <b>${c.cifra}</b> até a hora certa.`];
     if (f.cifra) passos.push(`Tempo ${noTempo(f.inicio)}: toque <b>${f.cifra}</b>. Esquerda em ${emLista(f.notas.filter(n => n.mao === 'esq').map(n => falar(n.nome)))}, direita em ${emLista(f.notas.filter(n => n.mao === 'dir').map(n => falar(n.nome)))}.`);
     else f.notas.forEach(n => passos.push(`Tempo ${noTempo(n.tique)}: <b>${falar(n.nome)}</b>, mão ${n.mao === 'esq' ? 'esquerda' : 'direita'}.`));
-    if (prox) passos.push(`Tempo 1 do próximo: caia em <b>${prox.cifra}</b>.`);
+    if (prox) passos.push(`Na troca: caia em <b>${prox.cifra}</b>.`);
     const ultimo = alvo === parte().blocos.length - 1 && parte().vezes > 1;
     professor(`${c.cifra}: ${ENCHES[f.tipo].texto.toLowerCase()}`, [
       ['Passo a passo', `<ol>${passos.map(t => `<li>${t}</li>`).join('')}</ol>`],
@@ -1940,7 +1991,7 @@ const Musica = (() => {
       porTempo.get(k)[n.mao].push(falar(n.nome));
     }
     const mao = (l, nome) => l.length ? `${nome}: <b>${l.join(', ')}</b>` : '';
-    const linhas = [...porTempo].map(([k, l]) => `Tempo ${k + 1}. ${[mao(l.dir, 'Direita'), mao(l.esq, 'Esquerda')].filter(Boolean).join('. ')}.`);
+    const linhas = [...porTempo].map(([k, l]) => `Tempo ${noTempo(k * B)}. ${[mao(l.dir, 'Direita'), mao(l.esq, 'Esquerda')].filter(Boolean).join('. ')}.`);
     const t = f.chegada, d = t.midi - dir.at(-1).midi, u = falar(dir.at(-1).nome), a = falar(t.nome);
     const fala = f.pausa ? [dir.slice(0, f.pausa), dir.slice(f.pausa)] : null;
     const especiais = [...new Set(dir.filter(n => n.extensao || n.papel === 'cr' || n.papel === 'an').map(n => `${falar(n.nome)} é ${n.papel === 'cr' ? 'a nota de fora' : n.papel === 'an' ? `de ${prox.cifra}` : `a ${PAPEIS[n.papel].grau}`}`))];
@@ -1948,7 +1999,7 @@ const Musica = (() => {
       ['O que acontece', (fala
         ? `A pergunta ${contarDesenho(fala[0])}. Depois da pausa, a resposta ${contarDesenho(fala[1])}.`
         : `A mão direita ${contarDesenho(dir)}.`) + (especiais.length ? ` Aqui, ${emLista(especiais)}.` : '')],
-      ['Passo a passo', `<ol><li>Segure o ritmo de <b>${c.cifra}</b> até a frase começar.</li>${linhas.map(t => `<li>${t}</li>`).join('')}<li>Tempo 1 do próximo: <b>${prox.cifra}</b>, com ${a}${f.pouso ? ' no agudo' : ''}.</li></ol>`],
+      ['Passo a passo', `<ol><li>Segure o ritmo de <b>${c.cifra}</b> até a frase começar.</li>${linhas.map(t => `<li>${t}</li>`).join('')}<li>Na troca: <b>${prox.cifra}</b>, com ${a}${f.pouso ? ' no agudo' : ''}.</li></ol>`],
       ['Para que serve', FINALIDADE[f.tipo]],
       ['A chegada', d === 0 ? `${u} já é nota de ${prox.cifra}: ela fica no lugar e o acorde muda em volta dela.`
         : `${u} ${Math.abs(d) <= 2 ? 'encosta em' : 'cai em'} ${a}, que mora em ${prox.cifra}. ${Math.abs(d) <= 2 ? `${Math.abs(d) > 1 ? 'São só dois passinhos' : 'É só um passinho'}, por isso soa resolvido.` : 'O salto é pequeno e a nota pertence ao acorde, então soa resolvido.'}`],
@@ -1979,16 +2030,14 @@ const Musica = (() => {
     ]);
   }
   function explicarRitmo(x) {
-    const passo = {
-      .5: 'Bem rápido, meia batida do pé. Cria urgência: use em crescendo.',
+    const passo = x.cada < 1 ? 'Bem rápido, uma parte da batida do pé. Cria urgência: use em crescendo.' : {
       1: 'Uma batida por tempo, como o coração. Empurra a música para a frente.',
       2: 'Passo de caminhada. Sustenta o canto sem disputar com a voz.',
-      3: 'O balanço da valsa e do 6 por 8: um forte e dois leves.',
-      4: 'Uma respiração inteira. Deixa espaço para a letra e para a oração.',
-      8: 'Uma onda longa. Toque, solte o corpo e deixe soar.'
-    }[x.cada];
+      3: 'O balanço da valsa: um forte e dois leves.',
+      4: 'Uma respiração inteira. Deixa espaço para a letra e para a oração.'
+    }[x.cada] || 'Uma onda longa. Toque, solte o corpo e deixe soar.';
     professor(`${x.vezes} ${x.vezes > 1 ? 'vezes' : 'vez'}, a cada ${emTempos(x.cada)}`, [
-      ['Quanto dura', `${x.vezes} × ${emTempos(x.cada)} = <b>${emTempos(tempos(x))}</b> neste acorde. Bata o pé e conte: cada batida do pé é um tempo.`],
+      ['Quanto dura', `${x.vezes} × ${emTempos(x.cada)} = <b>${emTempos(tempos(x))}</b> neste acorde. Bata o pé e conte: cada batida do pé é um ${pulso(1)}.`],
       ['A sensação', passo],
       ['O jeito', JEITOS[x.jeito].conta]
     ]);
@@ -2075,6 +2124,12 @@ const Musica = (() => {
     escolhas('opTons', ['C','G','D','A','E','F'].map(t => ({ valor: t, texto: falar(t) })), musica.tom, v => mudar(() => musica.tom = v));
     escolhas('opPonte', [{ valor: true, texto: 'Ponte suave' }, { valor: false, texto: 'Com saltos' }], ponte, v => { ponte = v; atualizar(); });
     $('bpm').value = musica.bpm;
+    const m = medida();
+    $('muCompasso').replaceChildren(...Object.keys(COMPASSOS).map(k => new Option(`${k}: ${COMPASSOS[k].sub2}`, k)), new Option('Livre, sem compasso', ''));
+    $('muCompasso').value = musica.compasso || '';
+    $('muSub').replaceChildren(...(m.composto ? [[3, 'Pulso em 3']] : [[2, 'Tempo em 2'], [3, 'Tempo em 3']]).map(([v, t]) => new Option(t, v)));
+    $('muSub').value = m.sub;
+    $('muSub').disabled = m.composto || !m.tempos;
     $('desfazer').disabled = !historico.length;
 
     desenharMapa();
@@ -2087,7 +2142,7 @@ const Musica = (() => {
   }
 
   function desenharMapa() {
-    $('bpmTxt').textContent = musica.bpm + ' bpm';
+    $('bpmTxt').textContent = musica.bpm + (medida().composto ? ' pulsos por minuto' : ' bpm');
     $('muTempo').textContent = emMinutos(musica.partes.reduce((n, p) => n + temposDaParte(p) * p.vezes, 0));
     $('partes').replaceChildren(...musica.partes.map((p, i) => {
       const el = botao('parte' + (i === pi ? ' aberta' : ''), 'parte' + i, '<strong></strong><span></span><i></i>', () => abrirParte(i));
@@ -2124,6 +2179,11 @@ const Musica = (() => {
     $('ptApagar').disabled = musica.partes.length === 1;
   }
 
+  // Uma barrinha por batida, com um respiro onde começa outro compasso
+  function desenharBatidas(x, i) {
+    const m = medida(), pos = posicaoDe(pi, i), passo = Math.round(x.cada * m.B);
+    return Array.from({ length: x.vezes }, (_, n) => `<i${n && m.barra && (pos + n * passo) % m.barra === 0 ? ' class="barra"' : ''}></i>`).join('');
+  }
   function desenharFila() {
     const p = parte();
     $('trilho').style.setProperty('--n', p.blocos.length + 1);
@@ -2133,7 +2193,7 @@ const Musica = (() => {
       const c = caminho[i], f = encheDe(pi, i), div = document.createElement('div');
       div.className = 'bloco cheio' + (i === alvo ? ' alvo' : '');
       const bt = botao('', 'bloco' + i, `<strong>${c.cifra}</strong>${f ? `<em>› ${resumo(f)}</em>` : ''}<span>${x.vezes}× a cada ${emTempos(x.cada)}</span>
-        <span class="batidas">${'<i></i>'.repeat(x.vezes)}</span>`, () => escolherBloco(i));
+        <span class="batidas">${desenharBatidas(x, i)}</span>`, () => escolherBloco(i));
       bt.setAttribute('aria-label', `Acorde ${i + 1}, ${c.cifra}: ${x.vezes} vezes, a cada ${emTempos(x.cada)}, ${JEITOS[x.jeito].texto}${f ? `, preenchimento: ${resumo(f)}` : ''}`);
       bt.setAttribute('aria-pressed', i === alvo);
       const tirar = botao('limpar', 'tirar' + i, '×', () => mudar(() => { p.blocos.splice(i, 1); alvo = null; }));
@@ -2171,7 +2231,8 @@ const Musica = (() => {
 
     $('rotRitmo').textContent = `${caminho[alvo].cifra}: repetir`;
     contador('blVezes', x.vezes, 32, 'Repetir o acorde', v => ajustarRitmo({ vezes: v }));
-    escolhas('blCada', CADAS.map(([v, t]) => ({ valor: v, texto: t })), x.cada, v => ajustarRitmo({ cada: v }));
+    $('rotCada').textContent = `a cada (${pulso(2)})`;
+    escolhas('blCada', [...new Set([1 / medida().sub, ...CADAS, x.cada])].sort((a, b) => a - b).map(v => ({ valor: v, texto: emNumero(v) })), x.cada, v => ajustarRitmo({ cada: v }));
     escolhas('blJeito', Object.keys(JEITOS).map(k => ({ valor: k, texto: JEITOS[k].texto })), x.jeito, v => ajustarRitmo({ jeito: v }));
     $('blAntes').disabled = alvo === 0;
     $('blDepois').disabled = alvo === parte().blocos.length - 1;
@@ -2300,6 +2361,50 @@ const Musica = (() => {
     explicarEnche();
     if (!seq) iniciar('trecho');
   }
+  /* Trocar de compasso sem desmontar a música. Entre 2/4, 4/4, 6/8 e 12/8 o número de pulsos não muda.
+     Indo ou voltando do 3/4, cada compasso inteiro continua sendo um compasso inteiro. */
+  function trocarCompasso(compasso, sub) {
+    const antes = medida(), novo = medida(compasso, sub);
+    mudar(() => {
+      musica.compasso = compasso;
+      musica.sub = sub;
+      limpar(musica);
+      const razao = compasso && (antes.tempos === 3) !== (novo.tempos === 3) ? { de: antes.tempos || 4, para: novo.tempos } : null;
+      for (const p of musica.partes) {
+        let velho = 0, feito = 0;
+        for (const x of p.blocos) {
+          velho += tempos(x);
+          const fim = razao ? Math.round(velho * razao.para / razao.de) : 0;
+          const dura = razao ? Math.max(1, fim - feito) : tempos(x);
+          feito += dura;
+          // o ritmo do acorde muda o mínimo: fica a batida mais parecida que caiba um número inteiro de vezes
+          const serve = c => { const v = dura / c; return Math.abs(v - Math.round(v)) < .01 && v > .9 && v < 32.1; };
+          const jeitos = [1 / novo.sub, 1, 2, 3, 4, 8, dura, ...(x.cada % 1 ? [] : [x.cada])].filter(serve);
+          x.cada = jeitos.reduce((a, c) => Math.abs(Math.log(c / x.cada)) < Math.abs(Math.log(a / x.cada)) - .001 ? c : a, jeitos[0] ?? dura);
+          x.vezes = Math.round(dura / x.cada);
+        }
+      }
+    });
+    explicarCompasso();
+  }
+  function explicarCompasso() {
+    const c = COMPASSOS[musica.compasso], m = medida();
+    if (!c) return professor('Livre, sem compasso', [
+      ['O que muda', 'Nenhum tempo pesa mais que outro. É como tocar embaixo de uma oração: o som corre sem marcar o passo.'],
+      ['Quando usar', 'Fundo de oração e momentos espontâneos. Se a igreja vai cantar junto, escolha um compasso: ele diz onde a voz entra.']
+    ]);
+    const soltas = musica.partes.filter(p => p.blocos.length && p.blocos.reduce((n, x) => n + tiquesDe(x), 0) % m.barra);
+    professor(`Compasso ${musica.compasso}`, [
+      ['A imagem', c.imagem],
+      ['Conte em voz alta', `Diga: ${c.conta}. Bata o pé só no que está em destaque.`],
+      m.composto
+        ? ['Por que não são ' + musica.compasso.split('/')[0] + ' batidas', `O pé bate só <b>${m.tempos} vezes</b>, e dentro de cada batida cabem três notas. Isso se chama compasso <b>composto</b>. A velocidade aqui conta as batidas do pé.`]
+        : ['Como cada tempo se divide', `Cada tempo se parte em ${m.sub === 2 ? '<b>dois</b>, como “um-e, dois-e”. Isso se chama compasso <b>simples</b>.' : '<b>três</b>, como “um-e-a, dois-e-a”. São as tercinas: o compasso continua simples, mas ganha o embalo do gospel.'}`],
+      ['O que o site faz', 'O baixo marca os tempos fortes, o dedilhado recomeça a cada compasso e as frases se encaixam no pulso.'],
+      ['Onde usar no culto', c.uso],
+      soltas.length && ['Atenção', `${soltas.length > 1 ? `${soltas.length} partes terminam` : 'Uma parte termina'} no meio de um compasso. Funciona, mas a contagem recomeça do um na parte seguinte. Confira se era isso que você queria.`]
+    ]);
+  }
   function trocarLugar(lista, i, passo) { [lista[i], lista[i + passo]] = [lista[i + passo], lista[i]]; }
   function abrirMusica(id) {
     parar();
@@ -2388,35 +2493,51 @@ const Musica = (() => {
   }
   // Tudo o que o acorde precisa para tocar, decidido uma vez só, na entrada dele
   function itemDe(i, k, volta, soParte, semEnche, pouso) {
-    const p = musica.partes[i], x = { ...caminhoDe(i)[k], ...p.blocos[k], forca: FORCAS[p.forca][1], ...medida() };
+    const p = musica.partes[i], x = { ...caminhoDe(i)[k], ...p.blocos[k], forca: FORCAS[p.forca][1], B: medida().B, medida: medida(), pos: posicaoDe(i, k) };
     x.total = tiquesDe(x);
     x.passoDaBatida = Math.round(x.cada * x.B);
     x.enche = semEnche ? null : encheDe(i, k, volta, soParte);
     x.pouso = pouso && x.acorde.notas.some(n => n.pc === pouso.pc) ? pouso : null;
-    x.eventos = roteiro(x);
+    x.eventos = interpretar(x, roteiro(x));
     return x;
   }
   /* O que o acorde toca, do começo ao fim: [{ midi, mao, tique, dur, forca }]. Não toca nada, só decide. */
   function roteiro(x) {
-    const { B, total, enche: f, esq, dir, jeito } = x, cada = x.passoDaBatida, topo = dir.at(-1), L = [];
+    const { B, total, enche: f, esq, dir, jeito, medida: m, pos } = x, cada = x.passoDaBatida, topo = dir.at(-1), L = [];
     const fim = n => !f ? total : n.mao === 'esq' ? f.corte.esq : Math.min(f.corte.dir, n === topo ? f.corte.topo : total);
     const tocar = (n, tique, dur, forca) => { if (tique < fim(n)) L.push({ midi: n.midi, mao: n.mao, tique, dur: Math.min(dur, fim(n) - tique), forca }); };
     const calaDir = f ? f.calaDir : total;
+    // com compasso, quem dá o peso é o tempo forte (em interpretar). Sem ele, só a entrada do acorde pesa mais.
+    const [entra, segue] = m.acento ? [.52, .48] : [.55, .43];
+    // o baixo não repica mais rápido que a cada 2 tempos, para não embolar o grave. Com compasso, ele marca os tempos fortes.
+    const baixoEm = q => q % cada === 0 && (jeito === 'alternado' && cada >= B || cada >= 2 * B || (m.acento ? q === 0 || pesoDoTempo(pos + q, m) > 0 : q % (2 * B) === 0));
+    const baixos = Array.from({ length: total }, (_, q) => q).filter(baixoEm);
+    // "baixo e acorde": no meio da batida. Quando ela tem três partes (valsa, 6/8), nas outras duas: tum, tá, tá
+    const partes = m.acento && (cada === 3 * B && m.tempos === 3 || cada === B && m.sub === 3) ? 3 : 2;
+    const ciclo = m.acento && m.barra % 8 ? (dir.length > 3 ? [0, 1, 2, 3, 2, 1] : [0, 1, 2, 1, 2, 1]) : dir.length > 3 ? [0, 1, 2, 3, 2, 1, 2, 3] : [0, 1, 2, 1, 0, 1, 2, 1];
     for (let q = 0; q < total; q++) {
       const bate = q % cada === 0;
       const direita = (dur, forca) => { if (q < calaDir) dir.forEach(n => tocar(n, q, f?.ressoa && q + dur >= f.inicio ? total : dur, forca)); };
-      // o baixo não repica mais rápido que a cada 2 tempos, para não embolar o grave
-      if (bate && (jeito === 'alternado' && cada >= B || q % (2 * B) === 0 || cada >= 2 * B)) esq.forEach((n, i) => tocar(n, q, Math.max(cada, 2 * B), i ? .42 : .6));
-      if (jeito === 'junto' && bate) direita(cada, q ? .43 : .55);
-      if (jeito === 'alternado' && q % cada === cada / 2) direita(cada / 2, .48);
+      if (baixoEm(q)) {
+        const dura = m.acento ? (baixos.find(b => b > q) ?? total) - q : Math.max(cada, 2 * B);
+        esq.forEach((n, i) => tocar(n, q, dura, i ? .42 : .6));
+      }
+      if (jeito === 'junto' && bate) direita(cada, q ? segue : entra);
+      if (jeito === 'alternado' && !bate && q % (cada / partes) === 0) direita(cada / partes, .48);
       if (jeito === 'dedilhado' && q % 2 === 0 && q < calaDir) {
-        const desenho = dir.length > 3 ? [0, 1, 2, 3, 2, 1, 2, 3] : [0, 1, 2, 1, 0, 1, 2, 1];
-        tocar(dir[desenho[q % Math.max(cada, 2 * B) / 2 % 8]], q, 2 * B, bate ? .55 : .45);
+        // o desenho recomeça a cada compasso (ou, sem compasso, a cada batida)
+        const desde = m.acento ? Math.min(q, mod(pos + q, m.barra)) : q % Math.max(cada, 2 * B);
+        tocar(dir[ciclo[desde / 2 % ciclo.length]], q, 2 * B, bate ? .55 : .45);
       }
     }
     if (f) f.notas.forEach(n => L.push({ midi: n.midi, mao: n.mao, tique: n.tique, dur: n.dur, forca: n.mao === 'esq' ? .52 : f.cifra ? .45 : .56 }));
     if (x.pouso) L.push({ midi: x.pouso.midi, mao: 'dir', tique: 0, dur: Math.min(total, f ? f.inicio : total, 2 * B), forca: .6 });
-    return f?.frase || x.pouso ? semSobrepor(L) : L;
+    return f?.frase || x.pouso || m.acento ? semSobrepor(L) : L;
+  }
+  // Como o roteiro é tocado: aqui entra o peso de cada tempo do compasso
+  function interpretar(x, L) {
+    if (x.medida.acento) for (const e of L) e.forca *= ACENTO[pesoDoTempo(x.pos + e.tique, x.medida)];
+    return L;
   }
   // Uma tecla só soa uma vez: se ela vai ser tocada de novo, a anterior solta na hora
   function semSobrepor(L) {
@@ -2504,6 +2625,8 @@ const Musica = (() => {
   };
   $('bpm').oninput = e => { musica.bpm = +e.target.value; desenharMapa(); salvar(); };
   $('bpm').onchange = desenhar;       // andamento rápido troca as frases que não caberiam
+  $('muCompasso').onchange = e => trocarCompasso(e.target.value || undefined, undefined);
+  $('muSub').onchange = e => trocarCompasso(musica.compasso, +e.target.value);
   $('muNome').oninput = e => { musica.nome = e.target.value; salvar(); };
   let antesDoNome;
   $('ptNome').onfocus = () => antesDoNome = foto();
@@ -2512,7 +2635,7 @@ const Musica = (() => {
   $('muSalvas').onchange = e => { if (e.target.value) abrirMusica(e.target.value); };
   $('muNova').onclick = () => {
     const id = 'm' + Date.now();
-    banco.lista[id] = { nome: 'Nova música', tom: musica.tom, bpm: musica.bpm, partes: [novaParte('Verso')] };
+    banco.lista[id] = { nome: 'Nova música', tom: musica.tom, bpm: musica.bpm, compasso: musica.compasso || '4/4', ...(musica.sub ? { sub: musica.sub } : {}), partes: [novaParte('Verso')] };
     abrirMusica(id);
     $('muNome').focus();
     $('muNome').select();
