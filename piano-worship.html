@@ -99,18 +99,26 @@ input[type="range"] { accent-color: var(--text); }
 .explorar { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; }
 .cifra { font-family: var(--display); font-weight: 700; font-size: 84px; line-height: 1; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .cifra.longa { font-size: 58px; }
+.cifra.enorme { font-size: 40px; }
 .falado { font-size: 18px; color: var(--muted); margin: 8px 0 20px; }
+.falado small { display: block; font-size: 14px; }
 .tocar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
 .receita { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 0; }
 .receita b {
-  min-width: 42px; height: 42px; padding: 0 8px; border-radius: 99px;
+  min-width: 38px; height: 38px; padding: 0 5px; border-radius: 99px;
   display: grid; place-items: center;
-  border: 2px solid var(--muted); font-size: 15px;
+  border: 2px solid var(--muted); font-size: 14px;
 }
-.receita span { font-size: 13px; color: var(--muted); padding: 0 6px; min-width: 30px; text-align: center; border-bottom: 2px solid var(--line); }
+.receita span { font-size: 13px; color: var(--muted); padding: 0 2px; min-width: 21px; text-align: center; border-bottom: 2px solid var(--line); }
 .nota-rodape { font-size: 14px; color: var(--muted); margin-top: 10px; max-width: 60ch; }
 .notas .op { min-width: 50px; text-align: center; padding-inline: 5px; white-space: nowrap; }
-#opNotas { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.peso { margin-top: 22px; }
+.peso .opcoes { display: grid; grid-template-columns: 1fr 1fr; }
+.doze { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.op.apagado { border-style: dashed; background: transparent; }
+.op.apagado[aria-pressed="true"] { background: var(--text); }
+.tipos { display: flex; flex-wrap: wrap; gap: 12px 26px; }
+.tipos > div > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
 
 /* Aba 2 */
 .linha-topo { display: flex; flex-wrap: wrap; gap: 0 36px; }
@@ -143,9 +151,12 @@ input[type="range"] { accent-color: var(--text); }
 .bloco .limpar { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border-radius: 50%; color: var(--muted); font-size: 18px; line-height: 1; }
 .bloco .limpar:hover { background: var(--raised); color: var(--text); }
 .bloco.tocando .limpar { color: var(--bg); }
+#tempero { margin-top: 14px; }
+.tempero-linhas { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 #ponte { display: block; width: 100%; height: 150px; }
 #ponte text { font: 700 12px var(--body); text-anchor: middle; dominant-baseline: central; }
-.barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 10px; }
+.barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0; background: var(--bg); }
+@media (min-width: 1000px) { .barra { position: sticky; bottom: -26px; border-top: 1px solid var(--line); z-index: 1; } }
 .barra label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
 .prontas { display: flex; flex-wrap: wrap; gap: 6px; }
 
@@ -185,7 +196,7 @@ input[type="range"] { accent-color: var(--text); }
   background: #0d0d12; border-top: 1px solid var(--line);
   padding: 10px 24px calc(12px + env(safe-area-inset-bottom));
 }
-.mapa { display: flex; align-items: center; gap: 8px 26px; min-height: 34px; margin-bottom: 8px; font-size: 14px; }
+.mapa { display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; gap: 8px 26px; min-height: 34px; margin-bottom: 8px; font-size: 14px; }
 .mao { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .mao > b { font-weight: 700; }
 .mao i { font-style: normal; }
@@ -194,9 +205,10 @@ input[type="range"] { accent-color: var(--text); }
 .mao span { padding: 3px 10px; border-radius: 99px; border: 1px solid currentColor; font-size: 13px; }
 .mao.esq span { color: #a9d0ff; } .mao.dir span { color: #fbdc98; }
 .mao em { font-style: normal; color: var(--muted); }
-#aoVivo { margin-left: auto; color: var(--muted); text-align: right; line-height: 1.3; }
+#aoVivo { position: absolute; right: 24px; padding: 5px 0 5px 24px; background: #0d0d12; font-weight: 600; }
+#aoVivo:empty { display: none; }
 .rolagem { overflow-x: auto; border-top: 4px solid var(--felt); border-radius: 3px 3px 0 0; }
-.teclado { position: relative; height: 176px; min-width: 546px; user-select: none; -webkit-user-select: none; touch-action: pan-x; }
+.teclado { position: relative; height: 176px; min-width: 700px; user-select: none; -webkit-user-select: none; touch-action: pan-x; }
 .tecla {
   position: absolute; top: 0; padding: 0 1px 7px;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
@@ -207,6 +219,8 @@ input[type="range"] { accent-color: var(--text); }
 .tecla.preta { height: 61%; z-index: 2; background: linear-gradient(#34343f, #15151b 80%); color: #d9d7d1; border: 1px solid #000; border-top: 0; border-radius: 0 0 5px 5px; }
 .tecla .n { font-size: 13px; font-weight: 700; }
 .tecla .p { font-size: 11px; font-weight: 600; }
+.tecla i { font-style: normal; }
+.tecla .curto { display: none; }
 .tecla .q { font-size: 11px; opacity: .62; margin-bottom: 3px; }
 .tecla.marcada .q, .tecla.fantasma .q { display: none; }
 .tecla.marcada .n { font-size: 17px; }
@@ -233,8 +247,11 @@ input[type="range"] { accent-color: var(--text); }
   .explorar { grid-template-columns: 240px minmax(0, 1fr); gap: 24px; }
   .cifra { font-size: 68px; } .cifra.longa { font-size: 46px; }
   .familia { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  #opNotas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .doze { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   #aoVivo { display: none; }
+  .tecla i { display: none; }
+  .tecla .curto { display: inline; }
+  .mao .so-grande { display: none; }
 }
 @media (max-width: 999px) {
   .app { grid-template: "topo" auto "palco" minmax(0, 1fr) "prof" auto "piano" auto / minmax(0, 1fr); }
@@ -259,8 +276,9 @@ input[type="range"] { accent-color: var(--text); }
 }
 @media (max-width: 720px) {
   .explorar { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  #opNotas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .doze { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .cifra, .cifra.longa { font-size: 54px; }
+  .cifra.enorme { font-size: 40px; }
   .falado { margin: 4px 0 12px; }
   .tocar { margin-bottom: 16px; }
   .desafio .cifra { font-size: 76px; }
@@ -308,23 +326,32 @@ input[type="range"] { accent-color: var(--text); }
           <span class="rotulo">Receita: quantas teclas andar</span>
           <div class="receita" id="exReceita"></div>
           <p class="nota-rodape">Conte todas as teclas, brancas e pretas, sempre para a direita.</p>
+          <div class="peso">
+            <span class="rotulo" id="r6">Peso da mão esquerda</span>
+            <div class="opcoes" id="opPeso" role="group" aria-labelledby="r6"></div>
+          </div>
         </div>
         <div>
           <div class="grupo">
             <span class="rotulo" id="r1">Nota principal: quem é a Dona da Casa?</span>
-            <div class="opcoes notas" id="opNotas" role="group" aria-labelledby="r1"></div>
+            <div class="opcoes notas doze" id="opNotas" role="group" aria-labelledby="r1"></div>
           </div>
           <div class="grupo">
             <span class="rotulo" id="r2">Clima: que emoção você quer?</span>
-            <div class="opcoes" id="opClimas" role="group" aria-labelledby="r2"></div>
+            <div class="tipos">
+              <div><span>Os básicos</span><div class="opcoes" id="opTipos0" role="group" aria-label="Os básicos"></div></div>
+              <div><span>Abertos e de espera</span><div class="opcoes" id="opTipos1" role="group" aria-label="Abertos e de espera"></div></div>
+              <div><span>Com sétima</span><div class="opcoes" id="opTipos2" role="group" aria-label="Com sétima"></div></div>
+              <div><span>Com sétima e nona</span><div class="opcoes" id="opTipos3" role="group" aria-label="Com sétima e nona"></div></div>
+            </div>
+          </div>
+          <div class="grupo">
+            <span class="rotulo" id="r4">Baixo: qual nota vem depois da barra?</span>
+            <div class="opcoes notas doze" id="opBaixo" role="group" aria-labelledby="r4"></div>
           </div>
           <div class="grupo">
             <span class="rotulo" id="r3">Posição da mão direita: como arrumar os móveis?</span>
             <div class="opcoes" id="opPosicoes" role="group" aria-labelledby="r3"></div>
-          </div>
-          <div class="grupo">
-            <span class="rotulo" id="r4">Mão esquerda: quem segura o chão?</span>
-            <div class="opcoes" id="opBaixo" role="group" aria-labelledby="r4"></div>
           </div>
         </div>
       </div>
@@ -347,10 +374,18 @@ input[type="range"] { accent-color: var(--text); }
         <div class="familia" id="familia"></div>
       </div>
       <div class="blocos" id="blocos"></div>
+      <div id="tempero">
+        <span class="rotulo" id="rotTempero"></span>
+        <div class="tempero-linhas">
+          <div class="opcoes" id="opTempero" role="group" aria-labelledby="rotTempero"></div>
+          <div class="opcoes notas" id="opBaixoBloco" role="group" aria-label="Baixo do bloco"></div>
+        </div>
+      </div>
       <svg id="ponte" role="img" aria-label="Caminho das notas da mão direita entre os acordes"></svg>
       <div class="barra">
         <button class="acao principal" id="tocarLoop">Tocar em loop</button>
         <div class="opcoes" id="opPonte" role="group" aria-label="Caminho da mão direita"></div>
+        <div class="opcoes" id="opPesoLoop" role="group" aria-label="Peso da mão esquerda"></div>
         <div class="opcoes" id="opEstilo" role="group" aria-label="Jeito de tocar"></div>
         <label>Velocidade <input id="bpm" type="range" min="50" max="130" value="72"> <span id="bpmTxt"></span></label>
       </div>
@@ -384,7 +419,7 @@ input[type="range"] { accent-color: var(--text); }
     <div class="prof-corpo" id="profCorpo"></div>
   </aside>
 
-  <section class="piano" aria-label="Teclado de três oitavas">
+  <section class="piano" aria-label="Teclado de quatro oitavas">
     <div class="mapa">
       <div class="mao esq" id="mapaEsq"></div>
       <div class="mao dir" id="mapaDir"></div>
@@ -406,6 +441,7 @@ const $ = id => document.getElementById(id);
 const LETRAS = 'CDEFGAB';
 const ALTURA = [0, 2, 4, 5, 7, 9, 11];
 const SOLFEJO = { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' };
+const NOMES = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const mod = (n, m) => ((n % m) + m) % m;
 
 function pc(nome) {
@@ -418,27 +454,41 @@ function soletrar(raiz, semitons, saltoDeLetra) {
   const dif = mod(pc(raiz) + semitons - ALTURA[li] + 6, 12) - 6;
   return LETRAS[li] + (dif > 0 ? '#' : 'b').repeat(Math.abs(dif));
 }
+const emLista = t => t.length > 1 ? t.slice(0, -1).join(', ') + ' e ' + t[t.length - 1] : t[0];
 const falar = n => SOLFEJO[n[0]] + n.slice(1).replace(/#/g, '♯').replace(/b/g, '♭');
 
-// Cada nota: [semitons a partir da raiz, salto de letra, papel]
+// Cada nota: [semitons a partir da raiz, salto de letra, papel].
+// "tambem" é o outro jeito de escrever a mesma cifra.
 const TIPOS = {
-  maj:  { sufixo: '',     clima: 'Alegre',      tecnico: 'Maior',        fala: 'maior',                notas: [[0,0,'1'],[4,2,'3M'],[7,4,'5']] },
-  min:  { sufixo: 'm',    clima: 'Melancólico', tecnico: 'Menor',        fala: 'menor',                notas: [[0,0,'1'],[3,2,'3m'],[7,4,'5']] },
-  maj7: { sufixo: 'maj7', clima: 'Sofisticado', tecnico: 'Maj7 (ou 7M)', fala: 'com sétima maior',     notas: [[0,0,'1'],[4,2,'3M'],[7,4,'5'],[11,6,'7']] },
-  m7:   { sufixo: 'm7',   clima: 'Suave',       tecnico: 'm7',           fala: 'menor com sétima',     notas: [[0,0,'1'],[3,2,'3m'],[7,4,'5'],[10,6,'7']] },
-  sus4: { sufixo: 'sus4', clima: 'Suspense',    tecnico: 'sus4',         fala: 'com quarta suspensa',  notas: [[0,0,'1'],[5,3,'4'],[7,4,'5']] },
-  add9: { sufixo: 'add9', clima: 'Aberto',      tecnico: 'add9',         fala: 'com nona adicionada',  notas: [[0,0,'1'],[2,1,'9'],[4,2,'3M'],[7,4,'5']] },
-  dim:  { sufixo: '°',    clima: 'Instável',    tecnico: 'Diminuto',     fala: 'diminuto',             notas: [[0,0,'1'],[3,2,'3m'],[6,4,'5d']] }
+  maj:   { grupo: 0, sufixo: '',       clima: 'Alegre',      fala: 'maior',                       notas: [[0,0,'1'],[4,2,'3M'],[7,4,'5']] },
+  min:   { grupo: 0, sufixo: 'm',      clima: 'Melancólico', fala: 'menor',                       notas: [[0,0,'1'],[3,2,'3m'],[7,4,'5']] },
+  dim:   { grupo: 0, sufixo: '°',      clima: 'Instável',    fala: 'diminuto',                    notas: [[0,0,'1'],[3,2,'3m'],[6,4,'5d']] },
+  s2:    { grupo: 1, sufixo: '2',      tambem: 'sus2',   clima: 'Leve',        fala: 'com segunda',              notas: [[0,0,'1'],[2,1,'2'],[7,4,'5']] },
+  sus4:  { grupo: 1, sufixo: '4',      tambem: 'sus4',   clima: 'Suspense',    fala: 'com quarta',               notas: [[0,0,'1'],[5,3,'4'],[7,4,'5']] },
+  add9:  { grupo: 1, sufixo: '9',      tambem: 'add9',   clima: 'Aberto',      fala: 'com nona',                 notas: [[0,0,'1'],[2,1,'9'],[4,2,'3M'],[7,4,'5']] },
+  six:   { grupo: 1, sufixo: '6',      clima: 'Doce',        fala: 'com sexta',                   notas: [[0,0,'1'],[4,2,'3M'],[7,4,'5'],[9,5,'6']] },
+  dom7:  { grupo: 2, sufixo: '7',      clima: 'Chamado',     fala: 'com sétima',                  notas: [[0,0,'1'],[4,2,'3M'],[7,4,'5'],[10,6,'7d']] },
+  maj7:  { grupo: 2, sufixo: 'maj7',   tambem: '7M',     clima: 'Sofisticado', fala: 'com sétima maior',         notas: [[0,0,'1'],[4,2,'3M'],[7,4,'5'],[11,6,'7']] },
+  m7:    { grupo: 2, sufixo: 'm7',     clima: 'Suave',       fala: 'menor com sétima',            notas: [[0,0,'1'],[3,2,'3m'],[7,4,'5'],[10,6,'7']] },
+  sus7:  { grupo: 2, sufixo: '7(4)',   tambem: '7sus4',  clima: 'Espera',      fala: 'com sétima e quarta',      notas: [[0,0,'1'],[5,3,'4'],[7,4,'5'],[10,6,'7d']] },
+  hdim:  { grupo: 2, sufixo: 'm7(b5)', tambem: 'ø',      clima: 'Inquieto',    fala: 'menor com sétima e quinta diminuta', notas: [[0,0,'1'],[3,2,'3m'],[6,4,'5d'],[10,6,'7']] },
+  dom9:  { grupo: 3, sufixo: '7(9)',   tambem: '7/9',    clima: 'Colorido',    fala: 'com sétima e nona',        notas: [[0,0,'1'],[2,1,'9'],[4,2,'3M'],[7,4,'5'],[10,6,'7d']] },
+  maj9:  { grupo: 3, sufixo: 'maj7(9)',tambem: '7M(9)',  clima: 'Sonhador',    fala: 'com sétima maior e nona',  notas: [[0,0,'1'],[2,1,'9'],[4,2,'3M'],[7,4,'5'],[11,6,'7']] },
+  m9:    { grupo: 3, sufixo: 'm7(9)',  tambem: 'm9',     clima: 'Profundo',    fala: 'menor com sétima e nona',  notas: [[0,0,'1'],[2,1,'9'],[3,2,'3m'],[7,4,'5'],[10,6,'7']] }
 };
 const PAPEIS = {
-  '1':  { grau: '',   tecla: 'Dona da Casa',    nome: 'Dona da Casa',             porque: 'é ela que dá o nome ao acorde' },
+  '1':  { grau: '1ª', tecla: 'Dona da Casa',    nome: 'Dona da Casa',             porque: 'é ela que dá o nome ao acorde' },
+  '2':  { grau: '2ª', tecla: 'Leveza',          nome: '2ª, leveza',               porque: 'ela entra no lugar da 3ª e tira o peso do acorde' },
   '3M': { grau: '3ª', tecla: 'Alegre',          nome: '3ª alegre',                porque: 'é ela que define se o acorde é alegre ou triste' },
   '3m': { grau: '3ª', tecla: 'Triste',          nome: '3ª triste',                porque: 'é ela que define se o acorde é alegre ou triste' },
   '4':  { grau: '4ª', tecla: 'Suspense',        nome: '4ª, suspense',             porque: 'ela entra no lugar da 3ª e segura a respiração' },
   '5':  { grau: '5ª', tecla: 'Pilar',           nome: '5ª, pilar',                porque: 'ela sustenta o acorde e deixa o som firme' },
   '5d': { grau: '5ª', tecla: 'Pilar torto',     nome: '5ª encolhida',             porque: 'o pilar está um passinho mais baixo, por isso tudo balança' },
+  '6':  { grau: '6ª', tecla: 'Doçura',          nome: '6ª, doçura',               porque: 'ela adoça o acorde e lembra música antiga' },
   '7':  { grau: '7ª', tecla: 'Tempero Moderno', nome: '7ª, tempero moderno',      porque: 'ela dá aquele sabor macio e contemporâneo' },
-  '9':  { grau: '9ª', tecla: 'Brilho',          nome: '9ª, brilho',               porque: 'ela abre a janela e deixa entrar ar no acorde' }
+  '7d': { grau: '7ª', tecla: 'Puxa',            nome: '7ª, que puxa',             porque: 'ela cria vontade de ir para o próximo acorde' },
+  '9':  { grau: '9ª', tecla: 'Brilho',          nome: '9ª, brilho',               porque: 'ela abre a janela e deixa entrar ar no acorde' },
+  'bx': { grau: 'Bx', tecla: 'Chão de fora',    nome: 'baixo de fora',            porque: 'ela não mora no acorde, só a mão esquerda toca, para mudar o chão' }
 };
 const RAIZES = [['C'],['C#','Db'],['D'],['Eb','D#'],['E'],['F'],['F#','Gb'],['G'],['Ab','G#'],['A'],['Bb','A#'],['B']];
 
@@ -456,18 +506,166 @@ function acordeDaTecla(indice, tipo) {
   const acidentes = a => a.notas.reduce((n, x) => n + x.nome.length - 1, 0);
   return RAIZES[indice].map(r => criarAcorde(r, tipo)).reduce((a, b) => acidentes(b) < acidentes(a) ? b : a);
 }
-// Mão direita: gira as notas e empilha a partir do Dó central (60).
-const NOTA_DE_BAIXO = [['1'], ['3M', '3m', '4'], ['5', '5d']];
-function maoDireita(acorde, posicao, oitava = 0) {
-  const i = acorde.notas.findIndex(n => NOTA_DE_BAIXO[posicao].includes(n.papel));
-  const ordem = [...acorde.notas.slice(i), ...acorde.notas.slice(0, i)];
+/* Baixo: qualquer uma das 12 notas, medida em semitons a partir da Dona da Casa.
+   Assim C/E vira G/B, D/F#... ao trocar a nota principal. */
+const LETRA_DO_BAIXO = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
+function notaDoBaixo(acorde, semitons) {
+  const doAcorde = acorde.notas.find(n => n.semitons === semitons);
+  if (doAcorde) return doAcorde;
+  const p = mod(pc(acorde.raiz) + semitons, 12);
+  const nome = soletrar(acorde.raiz, semitons, LETRA_DO_BAIXO[semitons]);
+  return { semitons, papel: 'bx', pc: p, nome: nome.length > 2 ? NOMES[p] : nome };
+}
+const cifraDe = (acorde, baixo) => acorde.nome + (baixo ? '/' + notaDoBaixo(acorde, baixo).nome : '');
+
+/* Mão direita. Acorde de 5 notas não cabe bem numa mão só, então a nota que a
+   esquerda já toca sai da direita (ou a 5ª, se o baixo for de fora). */
+const numero = n => parseInt(PAPEIS[n.papel].grau);
+function notasDaDireita(acorde, baixo = 0) {
+  if (acorde.notas.length < 5) return acorde.notas;
+  const dobrada = acorde.notas.find(n => n.semitons === baixo) || acorde.notas.find(n => n.papel === '5');
+  return acorde.notas.filter(n => n !== dobrada);
+}
+// Quem pode ficar embaixo em cada virada: 1ª, 3ª, 5ª, 7ª... (a 9ª nunca, soa solta)
+const embaixo = (acorde, baixo) => notasDaDireita(acorde, baixo).filter(n => n.papel !== '9').sort((a, b) => numero(a) - numero(b));
+function maoDireita(acorde, posicao, oitava = 0, baixo = 0) {
+  const notas = notasDaDireita(acorde, baixo);
+  const i = notas.indexOf(embaixo(acorde, baixo)[posicao]);
+  const ordem = [...notas.slice(i), ...notas.slice(0, i)];
   let midi = 60 + ordem[0].pc + 12 * oitava;
   return ordem.map((n, k) => {
     if (k) midi += mod(n.pc - ordem[k - 1].pc, 12);
     return { ...n, midi, mao: 'dir' };
   });
 }
-const maoEsquerda = nota => ({ ...nota, midi: 48 + nota.pc, mao: 'esq' });
+
+/* Mão esquerda: o baixo e, para dar peso, uma companheira e/ou a oitava.
+   A companheira é a 5ª; se o baixo não for a Dona da Casa, é a nota do acorde
+   que fica mais bem espaçada acima dele (7 a 9 teclas), para não embolar. */
+let peso = 'quinta';     // 'so' | 'quinta' | 'oitava' | 'tudo'
+function companheira(acorde, semitons) {
+  const base = acorde.notas.filter(n => ['1', '2', '3M', '3m', '4', '5', '5d'].includes(n.papel) && n.semitons !== semitons);
+  if (!semitons) return base.find(n => n.papel[0] === '5');
+  const folga = n => { const d = mod(n.semitons - semitons, 12); return d < 7 ? 7 - d : Math.max(0, d - 9); };
+  return base.reduce((a, b) => folga(b) < folga(a) ? b : a);
+}
+function maoEsquerda(acorde, semitons = 0, qual = peso) {
+  const baixo = notaDoBaixo(acorde, semitons), grave = { ...baixo, midi: 36 + baixo.pc, mao: 'esq' };
+  const notas = [grave];
+  if (qual === 'quinta' || qual === 'tudo') {
+    const c = companheira(acorde, semitons);
+    notas.push({ ...c, midi: grave.midi + mod(c.pc - baixo.pc, 12), mao: 'esq' });
+  }
+  if (qual === 'oitava' || qual === 'tudo') notas.push({ ...grave, midi: grave.midi + 12, oitava: true });
+  return notas;
+}
+
+/* O que o professor conta sobre cada tipo de acorde */
+const HISTORIA = {
+  maj: {
+    imagem: 'Uma janela aberta numa manhã de sol. Nada incomoda, está tudo no lugar.',
+    porque: (r, n) => `De ${r} até ${n['3M']} são <b>4 teclas</b>. Essa distância mais larga na 3ª é o que o ouvido entende como claridade. O pilar ${n['5']} só dá firmeza.`,
+    culto: 'Celebração, entrada do louvor, refrão que a igreja inteira canta. Também é o acorde que diz “chegamos”.'
+  },
+  min: {
+    imagem: 'A mesma sala, com a luz baixa. Não é tristeza sem saída, é intimidade.',
+    porque: (r, n) => `Só uma nota mudou em relação ao maior: a 3ª desceu <b>uma única tecla</b> e virou ${n['3m']}. De ${r} até ela são 3 teclas em vez de 4.`,
+    culto: 'Versos de confissão, clamor e rendição. Ótimo para começar uma música mais recolhida.'
+  },
+  dim: {
+    imagem: 'Uma cadeira de três pernas: você não fica sentado nela, você passa por ela.',
+    porque: (r, n) => `É o acorde menor com o pilar torto: ${n['5d']} está <b>uma tecla abaixo</b> do lugar firme. Sem apoio, o som pede para sair dali.`,
+    culto: 'Como passagem rápida entre dois acordes. Raro no worship, mais comum em hinos.'
+  },
+  s2: {
+    imagem: 'Um lençol branco balançando no varal: leve, sem dizer se é alegre ou triste.',
+    porque: (r, n) => `A 3ª saiu e ${n['2']} entrou, só <b>2 teclas acima</b> de ${r}. Sem a 3ª, o acorde fica neutro e arejado.`,
+    culto: 'Introduções e fundo de oração, quando você não quer puxar a emoção para nenhum lado. Muita gente toca o 2 com a 3ª junto: aí ele vira o 9.'
+  },
+  sus4: {
+    imagem: 'A mão na maçaneta, antes de abrir a porta.',
+    porque: (r, n) => `A 3ª saiu e ${n['4']} entrou no lugar. Sem a 3ª, o ouvido não sabe se é alegre ou triste e fica esperando a nota <b>descer</b> para resolver.`,
+    culto: 'Antes do refrão, ou quando o ministro ainda está falando. Segure o 4 e só depois solte no acorde maior.'
+  },
+  add9: {
+    imagem: 'Abrir as cortinas num lugar alto: o acorde alegre ganha horizonte.',
+    porque: (r, n) => `Juntamos ${n['9']}, vizinha de ${r}. Ela se chama 9ª porque é a nona nota contando a partir da Dona da Casa. Aqui fica encostada nela, para caber na mão.`,
+    culto: 'Troque o acorde maior por ele na adoração e o clima muda na hora. Atenção: nas cifras de louvor o <b>9</b> costuma ser este. Em livros de jazz, 9 já inclui a 7ª, que aqui é o <b>7(9)</b>.'
+  },
+  six: {
+    imagem: 'Bolo de vó: simples, doce e com gosto de lembrança.',
+    porque: (r, n) => `Ao acorde alegre juntamos ${n['6']}, <b>2 teclas acima</b> do pilar ${n['5']}. Ela é a mesma nota que daria nome ao acorde menor da família, por isso adoça sem entristecer.`,
+    culto: 'Hinos, corais e finais delicados. Também serve para dar movimento quando você fica muito tempo no mesmo acorde.'
+  },
+  dom7: {
+    imagem: 'Alguém chamando do portão: não dá para ficar parado, você precisa ir ver.',
+    porque: (r, n) => `Entre ${n['3M']} e ${n['7d']} mora uma distância inquieta, de <b>6 teclas</b>. O ouvido quer que essas duas notas se resolvam, e isso empurra para o próximo acorde.`,
+    culto: 'Logo antes de voltar para casa: se a casa é C, use G7. Muito comum em hinos, corinhos e no gospel mais tradicional.'
+  },
+  maj7: {
+    imagem: 'Um café coado com calma: é o acorde alegre, só que mais adulto.',
+    porque: (r, n) => `Pegamos o acorde alegre e juntamos ${n['7']}, que mora <b>uma tecla abaixo</b> de ${r}. As duas quase se encostam, e esse quase é que soa sofisticado.`,
+    culto: 'Fundo de oração, ministração falada, finais que ficam no ar.'
+  },
+  m7: {
+    imagem: 'Um cobertor macio. O acorde menor perde a dureza e fica aconchegante.',
+    porque: (r, n) => `É o acorde menor com ${n['7']} por cima. Essa 7ª fica <b>duas teclas abaixo</b> de ${r}, sem apertar ninguém, e por isso soa suave.`,
+    culto: 'Ótimo para momentos de oração e entrega. No worship, quase todo acorde menor pode ganhar essa 7ª.'
+  },
+  sus7: {
+    imagem: 'A onda que sobe e fica parada no alto, sem quebrar.',
+    porque: (r, n) => `Junta duas esperas: ${n['4']}, que quer descer, e ${n['7d']}, que quer andar. Como não há 3ª, a tensão é <b>larga e macia</b>, não azeda.`,
+    culto: 'Crescendo antes do refrão ou de uma mudança de tom. É a versão moderna do acorde de tensão.'
+  },
+  hdim: {
+    imagem: 'Um corredor escuro que você atravessa sabendo que há luz do outro lado.',
+    porque: (r, n) => `O pilar torto, ${n['5d']}, desequilibra. A 7ª, ${n['7']}, amacia. O resultado inquieta sem assustar.`,
+    culto: 'Passagem em músicas de tom menor e em hinos com harmonia mais trabalhada.'
+  },
+  dom9: {
+    imagem: 'O mesmo chamado do portão, mas agora com um sorriso.',
+    porque: (r, n) => `É o acorde 7 com ${n['9']} colorindo por cima. São 5 notas: a esquerda cuida do baixo e a <b>direita fica com 4</b>.`,
+    culto: 'Black gospel, corinhos animados e viradas com groove.'
+  },
+  maj9: {
+    imagem: 'Olhar as estrelas deitado na grama.',
+    porque: (r, n) => `Soma o quase de ${n['7']} com o ar de ${n['9']}. São 5 notas: a esquerda cuida do baixo e a <b>direita fica com 4</b>.`,
+    culto: 'Adoração espontânea e finais que não querem acabar. Toque devagar e bem suave.'
+  },
+  m9: {
+    imagem: 'Mergulhar em água morna e ficar ali, em silêncio.',
+    porque: (r, n) => `O acorde menor suave ganha ${n['9']}, que brilha dentro do escuro. São 5 notas: a esquerda cuida do baixo e a <b>direita fica com 4</b>.`,
+    culto: 'Oração profunda e R&B gospel. Lindo como primeiro acorde de uma ministração.'
+  }
+};
+function explicarBaixo(acorde, semitons) {
+  if (!semitons) return null;
+  const b = notaDoBaixo(acorde, semitons), B = falar(b.nome), cifra = cifraDe(acorde, semitons);
+  const leitura = `Lê-se “${falar(acorde.raiz)} com baixo em ${B}”. Antes da barra, o acorde. Depois dela, a nota mais grave da <b>mão esquerda</b>. `;
+  if (b.papel !== 'bx') return ['A barra na cifra', leitura + ({
+    3: 'A 3ª no chão deixa o acorde com vontade de caminhar: é o degrau clássico entre dois acordes.',
+    5: 'O pilar no chão deixa o acorde flutuando, bom para segurar tensão antes de resolver.'
+  }[numero(b)] || `${B} já mora no acorde, só trocou de andar.`)];
+  const alegre = ['maj', 'add9', 's2'].includes(acorde.tipo);
+  const fora = alegre && {
+    2: `Soa como uma espera bonita: o chão já foi para ${B} e o acorde ainda não. Muito usado antes de resolver.`,
+    5: 'Soa amplo e sonhador, como duas paisagens sobrepostas.',
+    9: 'O chão desce para a parente triste, e o acorde alegre ganha profundidade.',
+    10: 'O baixo desceu dois passos e o acorde ficou parado. Ótimo como passagem.',
+    11: 'O baixo desceu um passinho. Use como passagem rápida para o próximo acorde.'
+  }[semitons];
+  return ['A barra na cifra', leitura + `${B} <b>não mora no acorde</b>. ` + (fora || `${cifra} é uma combinação rara e mais áspera. Vale como passagem rápida: ouça e deixe o ouvido decidir.`)];
+}
+const slidesDoAcorde = (acorde, semitons, extra) => {
+  const h = HISTORIA[acorde.tipo], nomes = Object.fromEntries(acorde.notas.map(n => [n.papel, falar(n.nome)]));
+  return [
+    ['A imagem', h.imagem],
+    explicarBaixo(acorde, semitons),
+    extra,
+    ['Por que soa assim', h.porque(falar(acorde.raiz), nomes)],
+    ['Quando usar no culto', h.culto]
+  ];
+};
 
 /* =====================================================================
    2. SOM
@@ -485,7 +683,7 @@ const Som = (() => {
     'https://raw.githubusercontent.com/Tonejs/audio/master/salamander/'
   ];
   const ARQUIVOS = {};
-  for (const n of ['C3','D#3','F#3','A3','C4','D#4','F#4','A4','C5','D#5','F#5','A5','C6'])
+  for (const n of ['C2','D#2','F#2','A2','C3','D#3','F#3','A3','C4','D#4','F#4','A4','C5','D#5','F#5','A5','C6'])
     ARQUIVOS[n] = n.replace('#', 's') + '.mp3';
 
   const hz = m => 440 * 2 ** ((m - 69) / 12);
@@ -595,9 +793,8 @@ const Som = (() => {
 /* =====================================================================
    3. TECLADO
    ===================================================================== */
-const PRIMEIRA = 48, ULTIMA = 83;            // C3 a B5
+const PRIMEIRA = 36, ULTIMA = 83;            // C2 a B5: a oitava grave dá peso à mão esquerda
 const DIVISA = 60;                           // abaixo do Dó central: mão esquerda
-const NOMES = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const PRETAS = new Set([1, 3, 6, 8, 10]);
 const teclas = new Map();
 const QWERTY = {};                           // posição física da tecla -> nota
@@ -607,11 +804,11 @@ const QWERTY = {};                           // posição física da tecla -> no
 const letraDe = m => {
   const cod = Object.keys(QWERTY).find(c => QWERTY[c] === m);
   if (cod) return cod.replace(/Key|Digit/, '');
-  return '⇧' + letraDe(m - 12);              // Shift sobe uma oitava
+  return '⇧' + letraDe(m < 48 ? m + 12 : m - 12);   // Shift: fileira de baixo desce uma oitava, a de cima sobe
 };
 
 (function montarTeclado() {
-  const largura = 100 / 21;
+  const largura = 100 / 28;
   let brancas = 0;
   for (let m = PRIMEIRA; m <= ULTIMA; m++) {
     const preta = PRETAS.has(m % 12);
@@ -642,7 +839,7 @@ function pintarTeclado(notas) {
       const p = n.papel && PAPEIS[n.papel];
       html += `<span class="n">${n.nome}</span>`;
       if (p) {
-        html += `<span class="p">${preta ? (p.grau || '1ª') : `${p.grau} ${p.tecla}`}</span>`;
+        html += `<span class="p">${preta ? p.grau : n.papel === '1' ? '<i class="curto">1ª</i><i>Dona da Casa</i>' : `${p.grau} <i>${p.tecla}</i>`}</span>`;
         rotulo = `${falar(n.nome)} ${oitava}, ${p.nome}`;
       }
     } else if (n) {
@@ -656,7 +853,7 @@ function pintarTeclado(notas) {
   }
 }
 function mapaDasMaos(notas) {
-  const etiqueta = n => `<span>${falar(n.nome)}${n.papel ? ' · ' + PAPEIS[n.papel].nome : ''}</span>`;
+  const etiqueta = n => `<span>${falar(n.nome)}${n.oitava ? ' · oitava' : n.papel ? ' · ' + PAPEIS[n.papel].nome : ''}</span>`;
   const lado = mao => notas.filter(n => n.mao === mao).map(etiqueta).join('') || '<em>livre</em>';
   $('mapaEsq').innerHTML = '<b>Mão esquerda<i class="so-grande">, base e peso</i></b>' + lado('esq');
   $('mapaDir').innerHTML = '<b>Mão direita<i class="so-grande">, brilho e cor</i></b>' + lado('dir');
@@ -669,11 +866,14 @@ function mostrarNotas(notas, rolar = true) {
     const els = notas.map(n => teclas.get(n.midi));
     const ini = Math.min(...els.map(e => e.offsetLeft));
     const fim = Math.max(...els.map(e => e.offsetLeft + e.offsetWidth));
-    area.scrollTo({ left: (ini + fim - area.clientWidth) / 2, behavior: 'smooth' });
+    // se as duas mãos não couberem na tela, a direita aparece inteira
+    const cabe = fim - ini < area.clientWidth;
+    area.scrollTo({ left: cabe ? (ini + fim - area.clientWidth) / 2 : fim - area.clientWidth + 10, behavior: 'smooth' });
   }
 }
 
 /* Tocar com mouse, dedo ou teclado do computador */
+let apagaTexto;
 const segurando = new Map();   // origem (dedo ou tecla) -> midi
 function descer(origem, midi) {
   if (segurando.has(origem)) return;
@@ -683,6 +883,7 @@ function descer(origem, midi) {
   if (aba === 'desafio') { Som.nota(midi, { dur: 1.2 }); Desafio.alternar(midi); return; }
   if (!marcas.has(midi)) el.classList.add(midi < DIVISA ? 'esq' : 'dir');
   Som.desce(midi);
+  clearTimeout(apagaTexto);
   const nome = NOMES[midi % 12];
   const n = [...marcas.values()].find(x => x.pc === midi % 12);
   $('aoVivo').textContent = n
@@ -699,6 +900,8 @@ function subir(origem) {
   if (aba === 'desafio') return;
   if (!marcas.has(midi)) el.classList.remove('esq', 'dir');
   Som.sobe(midi);
+  clearTimeout(apagaTexto);
+  apagaTexto = setTimeout(() => $('aoVivo').textContent = '', 2500);
 }
 $('teclado').addEventListener('pointerdown', e => {
   const t = e.target.closest('.tecla');
@@ -710,7 +913,7 @@ addEventListener('keydown', e => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   let midi = QWERTY[e.code];
   if (midi === undefined) return;
-  if (e.shiftKey) midi += 12;
+  if (e.shiftKey) midi += midi < DIVISA ? -12 : 12;
   if (midi <= ULTIMA) descer(e.code, midi);
 });
 addEventListener('keyup', e => subir(e.code));
@@ -729,7 +932,7 @@ function tocarAcorde(notas, dedilhado) {
   pararPrevia();
   [...notas].sort((a, b) => a.midi - b.midi).forEach((n, i) => {
     const toque = () => {
-      Som.nota(n.midi, { dur: 2.6, forca: n.mao === 'esq' ? .65 : .6 });
+      Som.nota(n.midi, { dur: 2.6, forca: n.mao === 'esq' ? (i ? .45 : .62) : .6 });
       const el = teclas.get(n.midi);
       el.classList.add('baixa');
       relogios.push(setTimeout(() => el.classList.remove('baixa'), dedilhado ? 260 : 420));
@@ -762,7 +965,7 @@ function escolhas(id, opcoes, atual, aoEscolher) {
   for (const o of opcoes) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'op';
+    b.className = 'op' + (o.apagado ? ' apagado' : '');
     b.innerHTML = o.texto + (o.sub ? `<small>${o.sub}</small>` : '');
     b.disabled = !!o.travado;
     b.setAttribute('aria-pressed', o.valor === atual);
@@ -779,91 +982,45 @@ function escolhas(id, opcoes, atual, aoEscolher) {
    5. ABA "ACORDES"
    ===================================================================== */
 const Explorar = (() => {
-  const st = { nota: 0, tipo: 'maj', posicao: 0, baixo: 'casa', dedilhado: false };
-
-  const HISTORIA = {
-    maj: {
-      imagem: 'Uma janela aberta numa manhã de sol. Nada incomoda, está tudo no lugar.',
-      porque: (r, n) => `De ${r} até ${n['3M']} são <b>4 teclas</b>. Essa distância mais larga na 3ª é o que o ouvido entende como claridade. O pilar ${n['5']} só dá firmeza.`,
-      culto: 'Celebração, entrada do louvor, refrão que a igreja inteira canta. Também é o acorde que diz “chegamos”.'
-    },
-    min: {
-      imagem: 'A mesma sala, com a luz baixa. Não é tristeza sem saída, é intimidade.',
-      porque: (r, n) => `Só uma nota mudou em relação ao maior: a 3ª desceu <b>uma única tecla</b> e virou ${n['3m']}. De ${r} até ela são 3 teclas em vez de 4.`,
-      culto: 'Versos de confissão, clamor e rendição. Ótimo para começar uma música mais recolhida.'
-    },
-    maj7: {
-      imagem: 'Um café coado com calma: é o acorde alegre, só que mais adulto.',
-      porque: (r, n) => `Pegamos o acorde alegre e juntamos ${n['7']}, que mora <b>uma tecla abaixo</b> de ${r}. As duas quase se encostam, e esse quase é que soa sofisticado.`,
-      culto: 'Fundo de oração, ministração falada, finais que ficam no ar. Em muitas cifras brasileiras aparece como <b>7M</b>.'
-    },
-    m7: {
-      imagem: 'Um cobertor macio. O acorde menor perde a dureza e fica aconchegante.',
-      porque: (r, n) => `É o acorde menor com ${n['7']} por cima. Essa 7ª fica <b>duas teclas abaixo</b> de ${r}, sem apertar ninguém, e por isso soa suave.`,
-      culto: 'Ótimo para momentos de oração e entrega. No worship, quase todo acorde menor pode ganhar essa 7ª.'
-    },
-    sus4: {
-      imagem: 'A mão na maçaneta, antes de abrir a porta.',
-      porque: (r, n) => `A 3ª saiu e ${n['4']} entrou no lugar. Sem a 3ª, o ouvido não sabe se é alegre ou triste e fica esperando a nota <b>descer uma tecla</b> para resolver.`,
-      culto: 'Antes do refrão, ou quando o ministro ainda está falando. Segure o sus4 e só depois solte no acorde maior.'
-    },
-    add9: {
-      imagem: 'Abrir as cortinas num lugar alto: o acorde alegre ganha horizonte.',
-      porque: (r, n) => `Juntamos ${n['9']}, vizinha de ${r}. Ela se chama 9ª porque é a nona nota contando a partir da Dona da Casa. Aqui fica encostada nela, para caber na mão.`,
-      culto: 'Adoração contemporânea quase inteira. Troque o acorde maior por ele e o clima muda na hora. Em cifras brasileiras costuma aparecer como <b>9</b>.'
-    }
-  };
-
-  function atual() {
-    const acorde = acordeDaTecla(st.nota, st.tipo);
-    const dir = maoDireita(acorde, st.posicao);
-    const junto = st.posicao > 0 && st.baixo === 'junto';
-    const esq = maoEsquerda(junto ? dir[0] : acorde.notas[0]);
-    return { acorde, dir, esq, junto, nome: acorde.nome + (junto ? '/' + esq.nome : '') };
-  }
-
-  function explicar({ acorde, dir, esq, junto, nome }) {
-    const h = HISTORIA[st.tipo], r = falar(acorde.raiz);
-    const nomes = Object.fromEntries(acorde.notas.map(n => [n.papel, falar(n.nome)]));
-    const virada = [
-      null,
-      ['A 1ª virada', `Mesma mobília, sala reorganizada: as notas são iguais, mas agora <b>${falar(dir[0].nome)}</b> é a mais grave da mão direita. Serve para chegar ao próximo acorde sem dar salto.`],
-      ['A 2ª virada', `Giramos os móveis de novo: <b>${falar(dir[0].nome)}</b> ficou embaixo na mão direita. O acorde não muda de nome, só de altura e de cor.`]
-    ][st.posicao];
-    const barra = junto && ['A barra na cifra', `Lê-se “${falar(acorde.raiz)} com baixo em ${falar(esq.nome)}”. Antes da barra, o acorde. Depois da barra, a nota da <b>mão esquerda</b>. O chão muda de lugar e o acorde passa a pedir caminho.`];
-    professor(`${nome}: ${TIPOS[st.tipo].clima.toLowerCase()}`, [
-      ['A imagem', h.imagem],
-      barra || virada,
-      ['Por que soa assim', h.porque(r, nomes)],
-      ['Quando usar no culto', h.culto]
-    ]);
-  }
+  const st = { nota: 0, tipo: 'maj', posicao: 0, baixo: 0, dedilhado: false };
 
   function desenhar(tocar) {
-    const a = atual();
-    $('exCifra').textContent = a.nome;
-    $('exCifra').classList.toggle('longa', a.nome.length > 5);
-    $('exFalado').textContent = a.acorde.falado + (a.junto ? `, com baixo em ${falar(a.esq.nome)}` : '');
-    $('exReceita').innerHTML = a.acorde.notas.map((n, i, t) =>
+    const acorde = acordeDaTecla(st.nota, st.tipo);
+    const deBaixo = embaixo(acorde, st.baixo);
+    st.posicao = Math.min(st.posicao, deBaixo.length - 1);
+    const dir = maoDireita(acorde, st.posicao, 0, st.baixo), esq = maoEsquerda(acorde, st.baixo);
+    const cifra = cifraDe(acorde, st.baixo), t = TIPOS[st.tipo];
+
+    $('exCifra').textContent = cifra;
+    $('exCifra').className = 'cifra' + (cifra.length > 8 ? ' enorme' : cifra.length > 5 ? ' longa' : '');
+    $('exFalado').innerHTML = acorde.falado + (st.baixo ? `, com baixo em ${falar(esq[0].nome)}` : '')
+      + (t.tambem ? `<small>Também se escreve ${acorde.raiz + t.tambem}</small>` : '');
+    $('exReceita').innerHTML = acorde.notas.map((n, i, t) =>
       (i ? `<span>+${n.semitons - t[i - 1].semitons}</span>` : '') + `<b>${falar(n.nome)}</b>`).join('');
 
     escolhas('opNotas', RAIZES.map((r, i) => ({ valor: i, texto: r[0], sub: r[1] ? 'ou ' + r[1] : falar(r[0]) })), st.nota, v => mudar({ nota: v }));
-    escolhas('opClimas', Object.keys(HISTORIA).map(k => ({ valor: k, texto: TIPOS[k].clima, sub: TIPOS[k].tecnico })), st.tipo, v => mudar({ tipo: v }));
-    escolhas('opPosicoes', [
-      { valor: 0, texto: 'Posição original', sub: 'Dona da Casa embaixo' },
-      { valor: 1, texto: '1ª virada', sub: `${st.tipo === 'sus4' ? '4ª' : '3ª'} embaixo` },
-      { valor: 2, texto: '2ª virada', sub: '5ª embaixo' }
-    ], st.posicao, v => mudar({ posicao: v }));
-    const virado = a.acorde.nome + '/' + maoDireita(a.acorde, st.posicao)[0].nome;
-    escolhas('opBaixo', [
-      { valor: 'casa', texto: 'Fica na Dona da Casa', sub: `Cifra ${a.acorde.nome}` },
-      { valor: 'junto', texto: 'Acompanha a virada', sub: st.posicao ? `Cifra ${virado}` : 'Escolha uma virada antes', travado: !st.posicao }
-    ], a.junto ? 'junto' : 'casa', v => mudar({ baixo: v }));
+    [0, 1, 2, 3].forEach(g => escolhas('opTipos' + g, Object.keys(TIPOS).filter(k => TIPOS[k].grupo === g)
+      .map(k => ({ valor: k, texto: acordeDaTecla(st.nota, k).nome, sub: TIPOS[k].clima })), st.tipo, v => mudar({ tipo: v })));
+    escolhas('opPosicoes', deBaixo.map((n, i) => ({
+      valor: i, texto: i ? `${i}ª virada` : 'Posição original', sub: `${n.papel === '1' ? 'Dona da Casa' : PAPEIS[n.papel].grau} embaixo`
+    })), st.posicao, v => mudar({ posicao: v }));
+    escolhas('opBaixo', LETRA_DO_BAIXO.map((_, i) => {
+      const b = notaDoBaixo(acorde, i);
+      return { valor: i, texto: i ? '/' + b.nome : b.nome, sub: !i ? '1ª' : b.papel === 'bx' ? 'fora' : PAPEIS[b.papel].grau, apagado: b.papel === 'bx' };
+    }), st.baixo, v => mudar({ baixo: v }));
+    const soma = q => maoEsquerda(acorde, st.baixo, q).map(n => falar(n.nome)).join(' + ');
+    escolhas('opPeso', [
+      { valor: 'so', texto: soma('so'), sub: 'só o baixo' },
+      { valor: 'quinta', texto: soma('quinta'), sub: st.baixo ? 'com uma companheira' : 'com a 5ª' },
+      { valor: 'oitava', texto: soma('oitava'), sub: 'com a oitava' },
+      { valor: 'tudo', texto: soma('tudo'), sub: 'peso total' }
+    ], peso, v => { peso = v; mudar({}); });
 
-    const notas = [a.esq, ...a.dir];
+    const notas = [...esq, ...dir];
     mostrarNotas(notas);
-    explicar(a);
-    $('aoVivo').textContent = 'Toque nas teclas, ou use Z–M e Q–P no computador';
+    professor(`${cifra}: ${t.clima.toLowerCase()}`, slidesDoAcorde(acorde, st.baixo, st.posicao > 0 &&
+      [`A ${st.posicao}ª virada`, `Mesma mobília, sala reorganizada: as notas são iguais, mas agora <b>${falar(dir[0].nome)}</b> é a mais grave da mão direita. Serve para chegar ao próximo acorde sem dar salto.`]));
+    $('aoVivo').textContent = '';
     if (tocar) tocarAcorde(notas, st.dedilhado);
   }
   function mudar(p) { Object.assign(st, p); desenhar(true); }
@@ -894,26 +1051,53 @@ const Musica = (() => {
     { n: 'vii°', tipo: 'dim', tensao: 5, emocao: 'Faísca, instável',       livro: 'Sensível',
       imagem: 'Uma cadeira de três pernas: você não fica sentado, você passa por ela.', uso: 'Raro no worship.' }
   ];
-  const PRONTAS = [[0,4,5,3], [5,3,0,4], [0,3,5,4], [3,0,4,5]];
-  const VIRADAS = ['Posição original', '1ª virada', '2ª virada'];
-  const st = { tom: 'C', blocos: [0,4,5,3], alvo: 0, ponte: true, estilo: 'bloco', bpm: 72 };
+  // Um bloco: { g: grau, tipo: tempero (null = o da família), baixo: semitons acima da raiz }
+  const b = (g, tipo = null, baixo = 0) => ({ g, tipo, baixo });
+  const PRONTAS = [
+    [b(0), b(4), b(5), b(3)], [b(5), b(3), b(0), b(4)], [b(0), b(3), b(5), b(4)], [b(3), b(0), b(4), b(5)],
+    [b(0), b(4, null, 4), b(5), b(3)],
+    [b(3, 'add9'), b(0, null, 4), b(4, 'sus4'), b(5, 'm7')]
+  ];
+  const nomeVirada = p => p ? `${p}ª virada` : 'posição original';
+  const st = { tom: 'C', blocos: PRONTAS[0].map(x => ({ ...x })), alvo: 0, ponte: true, estilo: 'bloco', bpm: 72 };
   let familia = [];
-  let caminho = [];       // um item por bloco cheio: { bloco, grau, posicao, esq, dir }
+  let caminho = [];       // um item por bloco cheio: { bloco, grau, acorde, baixo, cifra, posicao, esq, dir }
   let seq = null;
 
-  const distancia = (a, b) => a.reduce((s, n, i) => s + Math.abs(n.midi - b[i].midi), 0);
+  /* Liga cada nota da mão direita à nota mais próxima do acorde seguinte.
+     Se um acorde tem uma nota a mais, ela "entra" ou "sai" sem contar como passo. */
+  function ligar(a, b) {
+    const [menor, maior] = a.length <= b.length ? [a, b] : [b, a];
+    let melhor = null;
+    for (let fora = menor.length === maior.length ? -1 : 0; fora < (menor.length === maior.length ? 0 : maior.length); fora++) {
+      const resto = maior.filter((_, i) => i !== fora);
+      const custo = menor.reduce((s, n, i) => s + Math.abs(n.midi - resto[i].midi), 0);
+      if (!melhor || custo < melhor.custo) melhor = { custo, resto, sobra: maior[fora] };
+    }
+    const deA = menor === a;
+    return {
+      custo: melhor.custo,
+      pares: menor.map((n, i) => deA ? [n, melhor.resto[i]] : [melhor.resto[i], n]),
+      entra: deA ? melhor.sobra : undefined,
+      sai: deA ? undefined : melhor.sobra
+    };
+  }
+  const distancia = (a, b) => ligar(a, b).custo;
+  function acordeDoBloco({ g, tipo }) {
+    return tipo ? criarAcorde(familia[g].raiz, tipo) : familia[g];
+  }
   const passosNaVolta = lista => lista.reduce((s, x, i) => s + distancia(x.dir, lista[(i + 1) % lista.length].dir), 0);
 
   // "Ponte suave": testa todas as viradas e fica com a volta em que a mão direita anda menos.
   function calcular(ponte) {
-    const cheios = st.blocos.map((g, bloco) => ({ g, bloco })).filter(x => x.g !== null);
-    const itens = cheios.map(({ g, bloco }) => {
-      const acorde = familia[g];
-      const opcoes = [];
-      for (const posicao of ponte ? [0, 1, 2] : [0])
+    const cheios = st.blocos.map((x, bloco) => ({ x, bloco })).filter(c => c.x);
+    const itens = cheios.map(({ x, bloco }) => {
+      const acorde = acordeDoBloco(x), esq = maoEsquerda(acorde, x.baixo), opcoes = [];
+      const total = embaixo(acorde, x.baixo).length;
+      for (let posicao = 0; posicao < (ponte ? total : 1); posicao++)
         for (const oitava of ponte ? [0, 1] : [0]) {
-          const dir = maoDireita(acorde, posicao, oitava);
-          if (dir[dir.length - 1].midi <= 81) opcoes.push({ bloco, grau: g, acorde, posicao, dir, esq: maoEsquerda(acorde.notas[0]) });
+          const dir = maoDireita(acorde, posicao, oitava, x.baixo);
+          if (dir[dir.length - 1].midi <= ULTIMA) opcoes.push({ bloco, grau: x.g, acorde, baixo: x.baixo, cifra: cifraDe(acorde, x.baixo), posicao, dir, esq });
         }
       return opcoes;
     });
@@ -931,19 +1115,21 @@ const Musica = (() => {
   }
 
   function descreverPonte(a, b) {
-    const ficam = [], andam = [];
-    a.dir.forEach((n, i) => {
-      const m = b.dir[i], d = m.midi - n.midi;
+    const ficam = [], andam = [], { pares, entra, sai } = ligar(a.dir, b.dir);
+    for (const [n, m] of pares) {
+      const d = m.midi - n.midi;
       if (!d) ficam.push(falar(n.nome));
       else andam.push(`${falar(n.nome)} ${d > 0 ? 'sobe' : 'desce'} para ${falar(m.nome)}`);
-    });
+    }
+    if (entra) andam.push(`${falar(entra.nome)} entra`);
+    if (sai) andam.push(`${falar(sai.nome)} sai`);
     const partes = [];
-    if (ficam.length) partes.push(`<b>${ficam.join(' e ')} ${ficam.length > 1 ? 'ficam' : 'fica'}</b>`);
-    return `${a.acorde.nome} → ${b.acorde.nome}: ${[...partes, ...andam].join(', ')}.`;
+    if (ficam.length) partes.push(`<b>${emLista(ficam)} ${ficam.length > 1 ? 'ficam' : 'fica'}</b>`);
+    return `${a.cifra} → ${b.cifra}: ${[...partes, ...andam].join(', ')}.`;
   }
   const marcasDe = i => {
     const x = caminho[i], antes = caminho.length > 1 ? caminho[mod(i - 1, caminho.length)] : null;
-    return [x.esq, ...x.dir.map(n => ({ ...n, fica: !!antes && antes.dir.some(p => p.midi === n.midi) }))];
+    return [...x.esq, ...x.dir.map(n => ({ ...n, fica: !!antes && antes.dir.some(p => p.midi === n.midi) }))];
   };
 
   function explicarPonte() {
@@ -980,16 +1166,26 @@ const Musica = (() => {
     const lo = Math.min(...todas), hi = Math.max(...todas);
     const y = m => A - 20 - (m - lo) / Math.max(hi - lo, 12) * (A - 40);
     const x = b => (b + .5) * L / 4;
+    // notas vizinhas (uma ou duas teclas) ficam lado a lado para não se cobrirem
+    const xDe = new Map();
+    for (const c of caminho) {
+      let lado = 0, ultimo = -9;
+      for (const n of c.dir) {
+        lado = n.midi - ultimo <= 2 && !lado ? 36 : 0;
+        ultimo = n.midi;
+        xDe.set(n, x(c.bloco) + lado);
+      }
+    }
     let linhas = '', pontos = '';
     caminho.forEach((c, i) => {
       const prox = caminho[i + 1];
-      c.dir.forEach((n, k) => {
-        if (prox) {
-          const m = prox.dir[k], fica = m.midi === n.midi;
-          linhas += `<line x1="${x(c.bloco)}" y1="${y(n.midi)}" x2="${x(prox.bloco)}" y2="${y(m.midi)}" stroke="${fica ? '#f3efe6' : '#f4bd45'}" stroke-width="${fica ? 3 : 2}" stroke-opacity="${fica ? 1 : .6}"/>`;
-        }
-        pontos += `<rect x="${x(c.bloco) - 17}" y="${y(n.midi) - 9.5}" width="34" height="19" rx="9.5" fill="#f4bd45"/><text x="${x(c.bloco)}" y="${y(n.midi)}" fill="#2b1c02">${n.nome}</text>`;
-      });
+      if (prox) for (const [n, m] of ligar(c.dir, prox.dir).pares) {
+        const fica = m.midi === n.midi;
+        linhas += `<line x1="${xDe.get(n)}" y1="${y(n.midi)}" x2="${xDe.get(m)}" y2="${y(m.midi)}" stroke="${fica ? '#f3efe6' : '#f4bd45'}" stroke-width="${fica ? 3 : 2}" stroke-opacity="${fica ? 1 : .6}"/>`;
+      }
+      for (const n of c.dir) {
+        pontos += `<rect x="${xDe.get(n) - 17}" y="${y(n.midi) - 9.5}" width="34" height="19" rx="9.5" fill="#f4bd45"/><text x="${xDe.get(n)}" y="${y(n.midi)}" fill="#2b1c02">${n.nome}</text>`;
+      }
     });
     svg.innerHTML = linhas + pontos;
   }
@@ -1000,16 +1196,19 @@ const Musica = (() => {
 
     escolhas('opTons', ['C','G','D','A','E','F'].map(t => ({ valor: t, texto: t, sub: falar(t) })), st.tom, v => mudar({ tom: v }));
     escolhas('opPonte', [{ valor: true, texto: 'Ponte suave' }, { valor: false, texto: 'Com saltos' }], st.ponte, v => mudar({ ponte: v }));
+    escolhas('opPesoLoop', [
+      { valor: 'so', texto: 'Só o baixo' }, { valor: 'quinta', texto: '+ 5ª' }, { valor: 'oitava', texto: '+ oitava' }, { valor: 'tudo', texto: 'Peso total' }
+    ], peso, v => { peso = v; mudar({}); });
     escolhas('opEstilo', [{ valor: 'bloco', texto: 'Junto' }, { valor: 'dedilhado', texto: 'Dedilhado' }], st.estilo, v => mudar({ estilo: v }));
     $('bpmTxt').textContent = st.bpm + ' bpm';
 
     $('prontas').innerHTML = '';
     for (const p of PRONTAS) {
-      const b = document.createElement('button');
-      b.className = 'op';
-      b.innerHTML = `${p.map(g => GRAUS[g].n).join(' – ')}<small>${p.map(g => familia[g].nome).join('  ')}</small>`;
-      b.onclick = () => mudar({ blocos: [...p], alvo: 0 });
-      $('prontas').append(b);
+      const btn = document.createElement('button');
+      btn.className = 'op';
+      btn.innerHTML = `${p.map(x => cifraDe(acordeDoBloco(x), x.baixo)).join('  ')}<small>${p.map(x => GRAUS[x.g].n).join(' – ')}</small>`;
+      btn.onclick = () => mudar({ blocos: p.map(x => ({ ...x })), alvo: 0 });
+      $('prontas').append(btn);
     }
 
     $('familia').innerHTML = '';
@@ -1024,16 +1223,16 @@ const Musica = (() => {
     });
 
     $('blocos').innerHTML = '';
-    st.blocos.forEach((g, i) => {
+    st.blocos.forEach((conteudo, i) => {
       const item = caminho.find(c => c.bloco === i);
       const div = document.createElement('div');
       div.className = 'bloco' + (item ? ' cheio' : '') + (i === st.alvo ? ' alvo' : '');
       div.dataset.bloco = i;
       const b = document.createElement('button');
       b.innerHTML = item
-        ? `<strong>${item.acorde.nome}</strong><span>${GRAUS[g].n}, ${VIRADAS[item.posicao].toLowerCase()}</span>`
+        ? `<strong>${item.cifra}</strong><span>${GRAUS[conteudo.g].n}, ${nomeVirada(item.posicao)}</span>`
         : `<strong>${i + 1}</strong><span>Escolha um cartão</span>`;
-      b.setAttribute('aria-label', `Bloco ${i + 1}: ${item ? item.acorde.falado : 'vazio'}`);
+      b.setAttribute('aria-label', `Bloco ${i + 1}: ${item ? item.cifra : 'vazio'}`);
       b.onclick = () => {
         st.alvo = i;
         desenhar();
@@ -1050,8 +1249,31 @@ const Musica = (() => {
       }
       $('blocos').append(div);
     });
+    desenharTempero();
     desenharPonte();
     if (seq && seq.ativo !== null && seq.ativo < caminho.length) acender(seq.ativo);
+  }
+
+  /* Tempero e baixo do bloco contornado: só opções que moram no tom */
+  function desenharTempero() {
+    const x = st.blocos[st.alvo];
+    $('tempero').hidden = !x;
+    if (!x) return;
+    const acorde = acordeDoBloco(x), raiz = familia[x.g].raiz;
+    const tom = new Set(ESCALA.map(e => mod(pc(st.tom) + e, 12)));
+    $('rotTempero').textContent = `Temperar o bloco ${st.alvo + 1}: opções de ${familia[x.g].nome} que combinam com o tom`;
+    escolhas('opTempero', Object.keys(TIPOS).map(k => ({ k, a: criarAcorde(raiz, k) }))
+      .filter(({ a }) => a.notas.every(n => tom.has(n.pc)))
+      .map(({ k, a }) => ({ valor: k, texto: a.nome, sub: TIPOS[k].clima })), acorde.tipo, v => temperar({ tipo: v }));
+    escolhas('opBaixoBloco', LETRA_DO_BAIXO.map((_, i) => notaDoBaixo(acorde, i)).filter(n => tom.has(n.pc))
+      .map(n => ({ valor: n.semitons, texto: n.semitons ? '/' + n.nome : n.nome, sub: !n.semitons ? '1ª' : n.papel === 'bx' ? 'fora' : PAPEIS[n.papel].grau, apagado: n.papel === 'bx' })), x.baixo, v => temperar({ baixo: v }));
+  }
+  function temperar(p) {
+    Object.assign(st.blocos[st.alvo], p);
+    desenhar();
+    const i = caminho.findIndex(c => c.bloco === st.alvo), c = caminho[i];
+    professor(`${c.cifra}: ${TIPOS[c.acorde.tipo].clima.toLowerCase()}`, slidesDoAcorde(c.acorde, c.baixo));
+    if (!seq) { mostrarNotas(marcasDe(i)); tocarAcorde(marcasDe(i), st.estilo === 'dedilhado'); }
   }
 
   function mostrarBloco(i) { mostrarNotas(marcasDe(i)); acender(i); }
@@ -1070,7 +1292,7 @@ const Musica = (() => {
   }
   function colocar(g) {
     const bloco = st.alvo;
-    st.blocos[bloco] = g;
+    st.blocos[bloco] = b(g);
     st.alvo = (bloco + 1) % 4;
     desenhar();
     explicarGrau(g);
@@ -1117,12 +1339,12 @@ const Musica = (() => {
         seq.acorde = caminho[i];
       }
       const { esq, dir } = seq.acorde, resto = (8 - seq.passo) * colcheia;
-      if (seq.passo === 0) Som.nota(esq.midi, { quando: t, dur: resto, forca: .65 });
+      if (seq.passo === 0) esq.forEach((n, i) => Som.nota(n.midi, { quando: t, dur: resto, forca: i ? .42 : .6 }));
       if (st.estilo === 'bloco') {
         if (seq.passo === 0 || seq.passo === 4)
           dir.forEach(n => Som.nota(n.midi, { quando: t, dur: 4 * colcheia, forca: seq.passo ? .4 : .55 }));
       } else {
-        const k = [0, 1, 2, 1, 0, 1, 2, 1][seq.passo];
+        const k = (dir.length > 3 ? [0, 1, 2, 3, 2, 1, 2, 3] : [0, 1, 2, 1, 0, 1, 2, 1])[seq.passo];
         Som.nota(dir[k].midi, { quando: t, dur: Math.min(resto, 4 * colcheia), forca: seq.passo ? .45 : .55 });
       }
       seq.proximo += colcheia;
@@ -1135,7 +1357,7 @@ const Musica = (() => {
   addEventListener('resize', () => { if (aba === 'musica') desenharPonte(); });
 
   return {
-    entrar() { desenhar(); explicarPonte(); mostrarNotas(caminho.length ? marcasDe(0) : []); $('aoVivo').textContent = 'Contorno branco: a nota que já estava ali'; },
+    entrar() { desenhar(); explicarPonte(); mostrarNotas(caminho.length ? marcasDe(0) : []); $('aoVivo').textContent = ''; },
     sair() { parar(); pararPrevia(); }
   };
 })();
@@ -1146,8 +1368,9 @@ const Musica = (() => {
 const Desafio = (() => {
   const CIFRAS = {
     simples: ['C','G','F','D','A','E','Am','Em','Dm','Bm'],
-    barra:   ['G/B','C/E','D/F#','F/A','A/C#','E/G#','C/G','D/A'],
-    moderno: ['Am7','Em7','Dm7','Bm7','F#m7','Cadd9','Gadd9','Dadd9','Gsus4','Dsus4','Asus4','Cmaj7','Fmaj7','Gmaj7']
+    barra:   ['G/B','C/E','D/F#','F/A','A/C#','E/G#','C/G','D/A','G/D','F/C','Am/C','Em/G','Dm/F','C/D','F/G','G/A','D/E'],
+    moderno: ['Am7','Em7','Dm7','Bm7','F#m7','Cadd9','Gadd9','Dadd9','Gsus4','Dsus4','Asus4','Cmaj7','Fmaj7','Gmaj7',
+              'C2','G2','D2','A2','C4','D4','E4','A4','G7','D7','A7','E7','B7','C7','C6','G6','A7(4)','D7(4)']
   };
   const FESTAS = ['Isso mesmo!', 'Que som bonito!', 'Acertou em cheio!', 'Pode tocar no domingo!'];
   const st = { nivel: 'simples', alvo: null, escolhidas: new Set(), dica: 0, certo: false, acertos: 0 };
@@ -1155,9 +1378,11 @@ const Desafio = (() => {
   function ler(cifra) {
     const [ac, baixo] = cifra.split('/');
     const [, raiz, suf] = ac.match(/^([A-G][#b]?)(.*)$/);
-    const tipo = Object.keys(TIPOS).find(k => TIPOS[k].sufixo === suf);
+    const tipo = Object.keys(TIPOS).find(k => TIPOS[k].sufixo === suf || TIPOS[k].tambem === suf);
     const acorde = criarAcorde(raiz, tipo);
-    return { cifra, acorde, baixo: baixo ? acorde.notas.find(n => n.nome === baixo) : null };
+    const nota = baixo ? notaDoBaixo(acorde, mod(pc(baixo) - pc(raiz), 12)) : null;
+    const deFora = nota && nota.papel === 'bx';
+    return { cifra, acorde, baixo: nota, notas: deFora ? [nota, ...acorde.notas] : acorde.notas };
   }
   function sortear() {
     const lista = st.nivel === 'surpresa' ? Object.values(CIFRAS).flat() : CIFRAS[st.nivel];
@@ -1176,13 +1401,12 @@ const Desafio = (() => {
   }
   function recado(txt, tom = '') { $('deRecado').textContent = txt; $('deRecado').className = 'recado ' + tom; }
   const lista = notas => {
-    const t = notas.map(n => typeof n === 'string' ? n : `${falar(n.nome)} (${PAPEIS[n.papel].nome})`);
-    return t.length > 1 ? t.slice(0, -1).join(', ') + ' e ' + t[t.length - 1] : t[0];
+    return emLista(notas.map(n => typeof n === 'string' ? n : `${falar(n.nome)} (${PAPEIS[n.papel].nome})`));
   };
 
   function marcasEscolhidas() {
     const notas = [...st.escolhidas].sort((a, b) => a - b).map(midi => {
-      const n = st.alvo.acorde.notas.find(x => x.pc === midi % 12);
+      const n = st.alvo.notas.find(x => x.pc === midi % 12);
       // só revela o papel de cada nota depois do acerto
       return { midi, pc: midi % 12, mao: midi < DIVISA ? 'esq' : 'dir', nome: n ? n.nome : NOMES[midi % 12], papel: st.certo && n ? n.papel : null };
     });
@@ -1190,13 +1414,14 @@ const Desafio = (() => {
   }
   function gabarito() {
     const { acorde, baixo } = st.alvo;
-    return [maoEsquerda(baixo || acorde.notas[0]), ...maoDireita(acorde, 0)];
+    const b = baixo || acorde.notas[0];
+    return [{ ...b, midi: 48 + b.pc, mao: 'esq' }, ...maoDireita(acorde, 0)];
   }
   function desenhar() {
     escolhas('opNivel', [
       { valor: 'simples', texto: 'Primeiros passos', sub: 'C, G, Am' },
-      { valor: 'barra', texto: 'Cifras com barra', sub: 'G/B, D/F#' },
-      { valor: 'moderno', texto: 'Temperos modernos', sub: 'Am7, Cadd9' },
+      { valor: 'barra', texto: 'Cifras com barra', sub: 'G/B, D/F#, C/D' },
+      { valor: 'moderno', texto: 'Temperos modernos', sub: 'C2, D4, G7, Am7' },
       { valor: 'surpresa', texto: 'Surpresa', sub: 'Tudo misturado' }
     ], st.nivel, v => { st.nivel = v; sortear(); });
     $('deCifra').textContent = st.alvo.cifra;
@@ -1217,25 +1442,25 @@ const Desafio = (() => {
   }
 
   function avaliar() {
-    const { acorde, baixo } = st.alvo;
+    const { baixo, notas } = st.alvo;
     const pcs = new Set([...st.escolhidas].map(m => m % 12));
-    const faltam = acorde.notas.filter(n => !pcs.has(n.pc));
-    const sobram = [...pcs].filter(p => !acorde.notas.some(n => n.pc === p)).map(p => falar(NOMES[p]));
+    const faltam = notas.filter(n => !pcs.has(n.pc));
+    const sobram = [...pcs].filter(p => !notas.some(n => n.pc === p)).map(p => falar(NOMES[p]));
     const grave = st.escolhidas.size ? Math.min(...st.escolhidas) % 12 : null;
     const baixoErrado = !!baixo && grave !== baixo.pc;
     return { faltam, sobram, grave, baixoErrado, certo: !faltam.length && !sobram.length && !baixoErrado };
   }
   function comemorar(r) {
-    const { acorde, baixo, cifra } = st.alvo;
+    const { acorde, baixo, cifra, notas } = st.alvo;
     st.certo = true; st.acertos++;
-    recado(`${FESTAS[st.acertos % FESTAS.length]} ${lista(acorde.notas.map(n => falar(n.nome)))} formam ${cifra}.`, 'ok');
+    recado(`${FESTAS[st.acertos % FESTAS.length]} ${lista(notas.map(n => falar(n.nome)))} formam ${cifra}.`, 'ok');
     desenhar();
     const invertido = !baixo && r.grave !== acorde.notas[0].pc;
-    const graveNome = falar(acorde.notas.find(n => n.pc === r.grave).nome);
+    const graveNome = falar(notas.find(n => n.pc === r.grave).nome);
     professor(`${cifra}: você montou`, [
-      ['Quem é quem', `<ol>${acorde.notas.map(n => `<li><b>${falar(n.nome)}</b>: ${PAPEIS[n.papel].nome}, ${PAPEIS[n.papel].porque}.</li>`).join('')}</ol>`],
+      ['Quem é quem', `<ol>${notas.map(n => `<li><b>${falar(n.nome)}</b>: ${PAPEIS[n.papel].nome}, ${PAPEIS[n.papel].porque}.</li>`).join('')}</ol>`],
       invertido && ['Um detalhe de músico', `As notas estão certas. Você deixou <b>${graveNome}</b> como a mais grave, ou seja, tocou uma virada. Quando a cifra não tem barra, a mão esquerda costuma ficar em ${falar(acorde.raiz)}.`],
-      baixo && ['Por que usar a barra', `${falar(baixo.nome)} no baixo cria um degrau. Em vez de o chão pular, ele <b>caminha</b> até o próximo acorde.`]
+      explicarBaixo(acorde, baixo ? baixo.semitons : 0)
     ]);
     const tocar = marcasEscolhidas();
     setTimeout(() => { if (aba === 'desafio' && st.certo) tocarAcorde(tocar, true); }, 450);
@@ -1251,9 +1476,9 @@ const Desafio = (() => {
   }
   $('deConferir').onclick = () => {
     if (!st.escolhidas.size) return recado('Acenda algumas teclas primeiro. Que tal começar pela Dona da Casa?');
-    const { faltam, sobram, baixoErrado } = avaliar(), { baixo, acorde } = st.alvo;
+    const { faltam, sobram, baixoErrado } = avaliar(), { baixo, notas } = st.alvo;
     const partes = [];
-    if (faltam.length) partes.push(`${faltam.length === acorde.notas.length ? 'Ainda faltam' : faltam.length > 1 ? 'Boa! Ainda faltam' : 'Quase lá! Só faltou'} ${lista(faltam)}.`);
+    if (faltam.length) partes.push(`${faltam.length === notas.length ? 'Ainda faltam' : faltam.length > 1 ? 'Boa! Ainda faltam' : 'Quase lá! Só faltou'} ${lista(faltam)}.`);
     if (sobram.length) partes.push(`${lista(sobram)} ${sobram.length > 1 ? 'não moram' : 'não mora'} neste acorde: toque de novo para apagar.`);
     if (!faltam.length && !sobram.length && baixoErrado) partes.push(`As notas estão certas! Só falta ${falar(baixo.nome)} ser a mais grave de todas, lá na mão esquerda.`);
     recado(partes.join(' '), 'quase');
@@ -1283,7 +1508,11 @@ const Desafio = (() => {
 
   return {
     alternar,
-    entrar() { $('aoVivo').textContent = ''; st.alvo && !st.certo ? desenhar() : sortear(); },
+    entrar() {
+      $('aoVivo').textContent = '';
+      st.alvo && !st.certo ? desenhar() : sortear();
+      $('rolagem').scrollLeft = teclas.get(48).offsetLeft;
+    },
     sair: pararPrevia
   };
 })();
